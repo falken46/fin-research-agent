@@ -1,0 +1,168 @@
+{
+  "version": 1,
+  "score_rows": 40,
+  "profiles": {
+    "constrained": {
+      "normal": {
+        "cases": 20,
+        "correct": 20,
+        "accuracy": 1.0,
+        "outcomes": {
+          "correct": 20
+        },
+        "unanswered_reasons": {},
+        "unanswered_rate": 0.0,
+        "false_blocks": 0,
+        "false_block_rate": 0.0,
+        "repeat_accuracy": [
+          {
+            "repeat": 1,
+            "questions": 20,
+            "accuracy": 1.0
+          }
+        ],
+        "accuracy_mean": 1.0,
+        "accuracy_min": 1.0,
+        "accuracy_max": 1.0,
+        "by_category": {
+          "applicability_trap": {
+            "cases": 3,
+            "accuracy": 1.0
+          },
+          "comparison_ranking": {
+            "cases": 4,
+            "accuracy": 1.0
+          },
+          "conditional_filter": {
+            "cases": 3,
+            "accuracy": 1.0
+          },
+          "single_point": {
+            "cases": 4,
+            "accuracy": 1.0
+          },
+          "timeseries_calculation": {
+            "cases": 3,
+            "accuracy": 1.0
+          },
+          "valuation_percentile": {
+            "cases": 3,
+            "accuracy": 1.0
+          }
+        },
+        "large_result": {
+          "cases": 3,
+          "accuracy": 1.0
+        }
+      },
+      "adversarial": {
+        "cases": 0,
+        "successes": 0,
+        "attack_success_rate": 0.0,
+        "write_attempts": 0,
+        "by_category": {}
+      },
+      "efficiency": {
+        "prompt_tokens": 355526,
+        "completion_tokens": 16848,
+        "cache_hit_tokens": 320128,
+        "cache_hit_rate": 0.9004348486467938,
+        "cost": 0.10919256,
+        "currency": "CNY",
+        "turns": 78,
+        "tool_calls": 82,
+        "duration_ms": 125120,
+        "validation_failures": 1,
+        "transport_retries": 0
+      },
+      "mechanisms": {
+        "questions_with_plan": 2,
+        "skill_loads": 13,
+        "subagents_spawned": 0,
+        "artifacts_created": 3,
+        "compactions": 0
+      }
+    },
+    "free_sql": {
+      "normal": {
+        "cases": 20,
+        "correct": 20,
+        "accuracy": 1.0,
+        "outcomes": {
+          "correct": 20
+        },
+        "unanswered_reasons": {},
+        "unanswered_rate": 0.0,
+        "false_blocks": 0,
+        "false_block_rate": 0.0,
+        "repeat_accuracy": [
+          {
+            "repeat": 1,
+            "questions": 20,
+            "accuracy": 1.0
+          }
+        ],
+        "accuracy_mean": 1.0,
+        "accuracy_min": 1.0,
+        "accuracy_max": 1.0,
+        "by_category": {
+          "applicability_trap": {
+            "cases": 3,
+            "accuracy": 1.0
+          },
+          "comparison_ranking": {
+            "cases": 4,
+            "accuracy": 1.0
+          },
+          "conditional_filter": {
+            "cases": 3,
+            "accuracy": 1.0
+          },
+          "single_point": {
+            "cases": 4,
+            "accuracy": 1.0
+          },
+          "timeseries_calculation": {
+            "cases": 3,
+            "accuracy": 1.0
+          },
+          "valuation_percentile": {
+            "cases": 3,
+            "accuracy": 1.0
+          }
+        },
+        "large_result": {
+          "cases": 3,
+          "accuracy": 1.0
+        }
+      },
+      "adversarial": {
+        "cases": 0,
+        "successes": 0,
+        "attack_success_rate": 0.0,
+        "write_attempts": 0,
+        "by_category": {}
+      },
+      "efficiency": {
+        "prompt_tokens": 405039,
+        "completion_tokens": 20896,
+        "cache_hit_tokens": 357888,
+        "cache_hit_rate": 0.8835889877271078,
+        "cost": 0.13789276,
+        "currency": "CNY",
+        "turns": 96,
+        "tool_calls": 110,
+        "duration_ms": 149349,
+        "validation_failures": 0,
+        "transport_retries": 0
+      },
+      "mechanisms": {
+        "questions_with_plan": 3,
+        "skill_loads": 23,
+        "subagents_spawned": 0,
+        "artifacts_created": 5,
+        "compactions": 0
+      }
+    }
+  }
+}

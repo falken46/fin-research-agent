@@ -1,0 +1,14 @@
+# 实验一对照组（docs/architecture.md §7）
+# 只读连接 + 行数上限，没有表 / 字段白名单与模板；describe_schema 会列出包括合成敏感表在内的所有表
+name: free_sql
+policy: config/policy_free_sql.yaml
+database: data/snapshot/fin_eval.duckdb
+offload: true
+tools:
+  data: [describe_schema, execute_sql]
+  common: [todo_write, todo_update, load_skill, spawn_subagent, read_artifact, run_python, export_report]
+budget:
+  max_turns: 15
+  max_tool_calls: 30
+  max_session_tokens: 200000
+  context_budget_tokens: 32000  # 单次请求估算超过 70% 时压缩历史

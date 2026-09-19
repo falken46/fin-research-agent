@@ -1,0 +1,13 @@
+{
+  "prompt_source_sha": "65b8a7b1367768773c280bf5b1980644af3ce6ba5128ad20a540f6c1286618bd",
+  "tool_schema_sha": "08bcba596fcfdf555ff5858682e95a1d1eabc7299791090ca0bc3008613bfa9a",
+  "model": "deepseek-flash",
+  "thinking": "enabled",
+  "reasoning_effort": "high",
+  "frozen_at": "2026-09-19T02:09:42.433030+10:00",
+  "dev_reports": [
+    "eval/reports/dev_freeze_e1",
+    "eval/reports/dev_freeze_e2"
+  ],
+  "model_added_at": "2026-09-19，取自上述 dev 报告 config.model.requested；冻结核对自此包含模型名"
+}

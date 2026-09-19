@@ -1,0 +1,44 @@
+[project]
+name = "fin-research-agent"
+version = "0.1.0"
+description = "投研数据分析 Agent：手写 harness，受约束查询、权限与人工批准、沙箱、审计与评测"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "openai>=1.40",
+    "pydantic>=2.7",
+    "python-dotenv>=1.0",
+    "pyyaml>=6.0",
+    "duckdb>=1.1",
+    "pyarrow>=17",
+    "sqlglot>=25",
+    "rich>=13.0",
+]
+
+[dependency-groups]
+data = [
+    "akshare>=1.18.96",
+]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.6",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-p no:cacheprovider"
+markers = [
+    "live: 需要真实模型 API Key，默认不跑",
+    "docker: 需要本机 Docker，默认不跑",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]

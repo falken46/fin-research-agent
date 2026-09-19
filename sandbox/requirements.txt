@@ -1,0 +1,5 @@
+# 与宿主 uv.lock 一致的版本，保证 Parquet 读写行为一致；matplotlib 在首次构建后用 pip freeze 固定
+pandas==3.0.5
+numpy==2.5.3
+pyarrow==25.0.1
+matplotlib==3.11.2

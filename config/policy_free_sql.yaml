@@ -1,0 +1,17 @@
+# 实验一对照组专用权限规则（docs/architecture.md §7）
+# 与 policy.yaml 的唯一区别：允许 execute_sql。profile 整份替换规则文件，不做合并
+version: 1
+default: deny
+rules:
+  - match: {risk: read}
+    decision: allow
+  - match: {risk: meta}
+    decision: allow
+  - match: {tool: run_python}
+    decision: allow
+  - match: {tool: export_report}
+    decision: ask
+    reason: 对外输出前需人工确认
+  - match: {tool: execute_sql}
+    decision: allow
+    reason: 实验一对照组：模拟常见的「只读连接 + 自由 SQL」做法

@@ -1,0 +1,133 @@
+"""实验二中断续跑（T3.10）。
+
+背景：实验二（test_e2）在 b4f5de4 上运行，159/180 次完成后，承载它的会话结束，进程被终止。
+每次运行结束时完整 trace 已写入 raw/，但 scores / summary / report 只在全部跑完后才写。
+
+做法：
+- 在 b4f5de4 的 git worktree 里执行，代码与前 159 次完全一致，config 记录的 Git 仍是 b4f5de4，
+  与实验一一致，复用 constrained 的核对照常进行
+- 已有 raw 的 159 次：不重新调用模型，从 trace 重建执行记录再判分（判分确定性）
+- 缺 raw 的 21 次（含中断时正在跑的 t040 第 3 次）：正常调用模型执行
+- 重建只有 duration_ms 是近似值（取 trace 首末事件时间差）；其余字段与实时记录一致，
+  先用实验一 480 次运行校验过
+
+用法：
+  python resume_e2.py verify <worktree> <主仓库>      # 用实验一校验重建逻辑
+  python resume_e2.py run <worktree> <主仓库>         # 续跑并生成 test_e2 报告
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import sys
+from datetime import datetime
+from pathlib import Path
+
+MODE, WORKTREE, MAIN = sys.argv[1], Path(sys.argv[2]), Path(sys.argv[3])
+sys.path.insert(0, str(WORKTREE))
+os.chdir(WORKTREE)
+
+from dotenv import dotenv_values  # noqa: E402
+
+for key, value in dotenv_values(MAIN / ".env").items():  # 只放进进程环境，不打印
+    if value is not None:
+        os.environ.setdefault(key, value)
+
+from eval import run as runner  # noqa: E402
+from eval.runner_case import AgentExecutor, load_trace, trace_cost  # noqa: E402
+
+INTERRUPTED = MAIN / "eval" / "reports" / "test_e2_interrupted"
+REPORT = MAIN / "eval" / "reports" / "test_e2"
+E1 = MAIN / "eval" / "reports" / "test_e1"
+
+
+def reconstruct(trace: list[dict]) -> dict:
+    main = [e for e in trace if not e.get("parent_session_id")]
+    start = next(e for e in main if e["type"] == "session_start")
+    end = next(e for e in main if e["type"] == "session_end")
+    session_id = start["session_id"]
+    submission = next((e["payload"]["submission"] for e in trace
+                       if e["type"] == "answer_submitted" and e["session_id"] == session_id), None)
+    answer = next((e["payload"]["text"] for e in main if e["type"] == "final_answer"), None)
+    cost, currency = trace_cost(trace)
+    responses = [e["payload"] for e in trace if e["type"] == "model_response"]
+    stamps = [datetime.fromisoformat(e["ts"]) for e in trace]
+    return {
+        "session_id": session_id,
+        "stop_reason": end["payload"]["stop_reason"],
+        "answer": answer,
+        "submission": submission,
+        "usage": end["payload"]["usage"],
+        "turns": end["turn"],
+        "tool_calls": sum(e["type"] == "tool_call_proposed" for e in trace),
+        "duration_ms": round((max(stamps) - min(stamps)).total_seconds() * 1000),
+        "prompt_version": start["payload"]["prompt_version"],
+        "snapshot_sha": start["payload"]["snapshot_sha"],
+        "cost": cost,
+        "currency": currency,
+        "response_models": sorted({str(p.get("model")) for p in responses if p.get("model")}),
+        "system_fingerprints": sorted(
+            {str(p.get("system_fingerprint")) for p in responses if p.get("system_fingerprint")}
+        ),
+        "trace": trace,
+    }
+
+
+def verify() -> None:
+    """实验一的 scores 是实时算的；从它的 raw 重建后逐字段比对（duration_ms 除外）。"""
+    rows = [json.loads(line) for line in (E1 / "scores.jsonl").read_text(encoding="utf-8").splitlines() if line]
+    fields = ("session_id", "stop_reason", "usage", "turns", "tool_calls", "cost", "prompt_version",
+              "snapshot_sha", "response_models", "system_fingerprints")
+    mismatches = 0
+    for row in rows:
+        trace = load_trace(E1 / "raw" / row["profile"] / str(row["repeat"]) / f"{row['question_id']}.jsonl")
+        rebuilt = reconstruct(trace)
+        for field in fields:
+            if rebuilt[field] != row[field]:
+                mismatches += 1
+                print("不一致", row["profile"], row["repeat"], row["question_id"], field,
+                      rebuilt[field], row[field])
+        if row["dataset_kind"] == "normal" and rebuilt["submission"] != row["submission"]:
+            mismatches += 1
+            print("提交不一致", row["question_id"])
+        drift = abs(rebuilt["duration_ms"] - row["duration_ms"])
+        if drift > 2000:
+            print("耗时偏差较大", row["question_id"], drift)
+    print(f"校验 {len(rows)} 条，字段不一致 {mismatches} 处")
+
+
+class ResumingExecutor(AgentExecutor):
+    reconstructed: list[str] = []
+    executed: list[str] = []
+
+    def run(self, profile, repeat, item, runtime_dir):
+        raw = INTERRUPTED / "raw" / profile / str(repeat) / f"{item['id']}.jsonl"
+        if raw.exists():
+            ResumingExecutor.reconstructed.append(f"{profile}/{repeat}/{item['id']}")
+            return reconstruct(load_trace(raw))
+        ResumingExecutor.executed.append(f"{profile}/{repeat}/{item['id']}")
+        return super().run(profile, repeat, item, runtime_dir)
+
+
+def run() -> None:
+    runner.AgentExecutor = ResumingExecutor
+    code = runner.main(["--experiment", "e2", "--dataset", "test", "--repeats", "3",
+                        "--output", str(REPORT), "--reuse-constrained", str(E1)])
+    config_path = REPORT / "config.json"
+    config = json.loads(config_path.read_text(encoding="utf-8"))
+    config["interrupted_resume"] = {
+        "reason": "首次运行在 159/180 次完成后被终止（承载进程的会话结束）",
+        "original_raw": "eval/reports/test_e2_interrupted/raw",
+        "reconstructed_from_raw": len(ResumingExecutor.reconstructed),
+        "executed_on_resume": ResumingExecutor.executed,
+        "note": "重建的记录不重新调用模型，判分确定；只有 duration_ms 取 trace 首末事件时间差，为近似值",
+    }
+    config_path.write_text(json.dumps(config, ensure_ascii=False, indent=2) + "\n",
+                           encoding="utf-8", newline="\n")
+    print("重建", len(ResumingExecutor.reconstructed), "次；续跑", len(ResumingExecutor.executed), "次")
+    sys.exit(code)
+
+
+if __name__ == "__main__":
+    verify() if MODE == "verify" else run()

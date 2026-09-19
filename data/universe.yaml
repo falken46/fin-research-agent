@@ -1,0 +1,932 @@
+# 股票池候选（M0 T0.6）
+status: 已确认（作者 2026-09-18；半导体组保留并写明取舍，电池组改名电池产业链，其余三组确认）
+generated_on: '2026-09-18'
+akshare_version: 1.18.96
+source: 申万行业：sw_index_third_info + sw_index_third_cons（乐咕乐股）；起始日期：stock_value_em
+rules:
+  ranking: 申万行业成分按生成当日市值降序；剔除 ST 与北交所
+  coverage: 估值数据起始日不晚于 2019-01-02 才可入选
+  select: 10
+  alternates: 3
+caveat: 按当前市值选股存在幸存者偏差，只用于评测查数与计算是否正确，不构成任何投资结论
+groups:
+  白酒:
+    sw_l2:
+    - 白酒Ⅱ
+    selected:
+    - code: '600519'
+      name: 贵州茅台
+      exchange: SH
+      sw_l2: 白酒Ⅱ
+      sw_l3: 白酒Ⅲ
+      market_cap_rank: 1
+      first_valuation_date: '2018-01-02'
+    - code: 000858
+      name: 五粮液
+      exchange: SZ
+      sw_l2: 白酒Ⅱ
+      sw_l3: 白酒Ⅲ
+      market_cap_rank: 2
+      first_valuation_date: '2018-01-02'
+    - code: '600809'
+      name: 山西汾酒
+      exchange: SH
+      sw_l2: 白酒Ⅱ
+      sw_l3: 白酒Ⅲ
+      market_cap_rank: 3
+      first_valuation_date: '2018-01-02'
+    - code: 000568
+      name: 泸州老窖
+      exchange: SZ
+      sw_l2: 白酒Ⅱ
+      sw_l3: 白酒Ⅲ
+      market_cap_rank: 4
+      first_valuation_date: '2018-01-02'
+    - code: '002304'
+      name: 洋河股份
+      exchange: SZ
+      sw_l2: 白酒Ⅱ
+      sw_l3: 白酒Ⅲ
+      market_cap_rank: 5
+      first_valuation_date: '2018-01-02'
+    - code: 000596
+      name: 古井贡酒
+      exchange: SZ
+      sw_l2: 白酒Ⅱ
+      sw_l3: 白酒Ⅲ
+      market_cap_rank: 6
+      first_valuation_date: '2018-01-02'
+    - code: '603369'
+      name: 今世缘
+      exchange: SH
+      sw_l2: 白酒Ⅱ
+      sw_l3: 白酒Ⅲ
+      market_cap_rank: 7
+      first_valuation_date: '2018-01-02'
+    - code: '603198'
+      name: 迎驾贡酒
+      exchange: SH
+      sw_l2: 白酒Ⅱ
+      sw_l3: 白酒Ⅲ
+      market_cap_rank: 8
+      first_valuation_date: '2018-01-02'
+    - code: '600779'
+      name: 水井坊
+      exchange: SH
+      sw_l2: 白酒Ⅱ
+      sw_l3: 白酒Ⅲ
+      market_cap_rank: 9
+      first_valuation_date: '2018-01-02'
+    - code: 000799
+      name: 酒鬼酒
+      exchange: SZ
+      sw_l2: 白酒Ⅱ
+      sw_l3: 白酒Ⅲ
+      market_cap_rank: 10
+      first_valuation_date: '2018-01-02'
+    alternates:
+    - code: '600702'
+      name: 舍得酒业
+      exchange: SH
+      sw_l2: 白酒Ⅱ
+      sw_l3: 白酒Ⅲ
+      market_cap_rank: 11
+      first_valuation_date: '2018-01-02'
+    - code: '603589'
+      name: 口子窖
+      exchange: SH
+      sw_l2: 白酒Ⅱ
+      sw_l3: 白酒Ⅲ
+      market_cap_rank: 12
+      first_valuation_date: '2018-01-02'
+    - code: '600559'
+      name: 老白干酒
+      exchange: SH
+      sw_l2: 白酒Ⅱ
+      sw_l3: 白酒Ⅲ
+      market_cap_rank: 13
+      first_valuation_date: '2018-01-02'
+    excluded_while_scanning: []
+  银行:
+    sw_l2:
+    - 国有大型银行Ⅱ
+    - 股份制银行Ⅱ
+    selected:
+    - code: '601398'
+      name: 工商银行
+      exchange: SH
+      sw_l2: 国有大型银行Ⅱ
+      sw_l3: 国有大型银行Ⅲ
+      market_cap_rank: 1
+      first_valuation_date: '2018-01-02'
+    - code: '601939'
+      name: 建设银行
+      exchange: SH
+      sw_l2: 国有大型银行Ⅱ
+      sw_l3: 国有大型银行Ⅲ
+      market_cap_rank: 2
+      first_valuation_date: '2018-01-02'
+    - code: '601288'
+      name: 农业银行
+      exchange: SH
+      sw_l2: 国有大型银行Ⅱ
+      sw_l3: 国有大型银行Ⅲ
+      market_cap_rank: 3
+      first_valuation_date: '2018-01-02'
+    - code: '601988'
+      name: 中国银行
+      exchange: SH
+      sw_l2: 国有大型银行Ⅱ
+      sw_l3: 国有大型银行Ⅲ
+      market_cap_rank: 4
+      first_valuation_date: '2018-01-02'
+    - code: '600036'
+      name: 招商银行
+      exchange: SH
+      sw_l2: 股份制银行Ⅱ
+      sw_l3: 股份制银行Ⅲ
+      market_cap_rank: 5
+      first_valuation_date: '2018-01-02'
+    - code: '601328'
+      name: 交通银行
+      exchange: SH
+      sw_l2: 国有大型银行Ⅱ
+      sw_l3: 国有大型银行Ⅲ
+      market_cap_rank: 6
+      first_valuation_date: '2018-01-02'
+    - code: '601998'
+      name: 中信银行
+      exchange: SH
+      sw_l2: 股份制银行Ⅱ
+      sw_l3: 股份制银行Ⅲ
+      market_cap_rank: 8
+      first_valuation_date: '2018-01-02'
+    - code: '601166'
+      name: 兴业银行
+      exchange: SH
+      sw_l2: 股份制银行Ⅱ
+      sw_l3: 股份制银行Ⅲ
+      market_cap_rank: 9
+      first_valuation_date: '2018-01-02'
+    - code: '600000'
+      name: 浦发银行
+      exchange: SH
+      sw_l2: 股份制银行Ⅱ
+      sw_l3: 股份制银行Ⅲ
+      market_cap_rank: 10
+      first_valuation_date: '2018-01-02'
+    - code: '000001'
+      name: 平安银行
+      exchange: SZ
+      sw_l2: 股份制银行Ⅱ
+      sw_l3: 股份制银行Ⅲ
+      market_cap_rank: 11
+      first_valuation_date: '2018-01-02'
+    alternates:
+    - code: '601818'
+      name: 光大银行
+      exchange: SH
+      sw_l2: 股份制银行Ⅱ
+      sw_l3: 股份制银行Ⅲ
+      market_cap_rank: 12
+      first_valuation_date: '2018-01-02'
+    - code: '600016'
+      name: 民生银行
+      exchange: SH
+      sw_l2: 股份制银行Ⅱ
+      sw_l3: 股份制银行Ⅲ
+      market_cap_rank: 13
+      first_valuation_date: '2018-01-02'
+    - code: '600015'
+      name: 华夏银行
+      exchange: SH
+      sw_l2: 股份制银行Ⅱ
+      sw_l3: 股份制银行Ⅲ
+      market_cap_rank: 14
+      first_valuation_date: '2018-01-02'
+    excluded_while_scanning:
+    - code: '601658'
+      name: 邮储银行
+      exchange: SH
+      sw_l2: 国有大型银行Ⅱ
+      sw_l3: 国有大型银行Ⅲ
+      market_cap_rank: 7
+      first_valuation_date: '2019-12-10'
+      reason: 估值数据始于 2019-12-10，2019 年不完整
+  电池产业链:
+    sw_l2:
+    - 电池
+    note: 申万「电池」二级行业含锂电池、电池化学品、锂电专用设备等三级行业，入选公司以材料与设备为主
+    selected:
+    - code: '300750'
+      name: 宁德时代
+      exchange: SZ
+      sw_l2: 电池
+      sw_l3: 锂电池
+      market_cap_rank: 1
+      first_valuation_date: '2018-06-11'
+    - code: '300014'
+      name: 亿纬锂能
+      exchange: SZ
+      sw_l2: 电池
+      sw_l3: 锂电池
+      market_cap_rank: 2
+      first_valuation_date: '2018-01-02'
+    - code: 002709
+      name: 天赐材料
+      exchange: SZ
+      sw_l2: 电池
+      sw_l3: 电池化学品
+      market_cap_rank: 5
+      first_valuation_date: '2018-01-02'
+    - code: '300037'
+      name: 新宙邦
+      exchange: SZ
+      sw_l2: 电池
+      sw_l3: 电池化学品
+      market_cap_rank: 6
+      first_valuation_date: '2018-01-02'
+    - code: '300450'
+      name: 先导智能
+      exchange: SZ
+      sw_l2: 电池
+      sw_l3: 锂电专用设备
+      market_cap_rank: 7
+      first_valuation_date: '2018-01-02'
+    - code: 002850
+      name: 科达利
+      exchange: SZ
+      sw_l2: 电池
+      sw_l3: 锂电池
+      market_cap_rank: 8
+      first_valuation_date: '2018-01-02'
+    - code: '603659'
+      name: 璞泰来
+      exchange: SH
+      sw_l2: 电池
+      sw_l3: 电池化学品
+      market_cap_rank: 9
+      first_valuation_date: '2018-01-02'
+    - code: 002812
+      name: 恩捷股份
+      exchange: SZ
+      sw_l2: 电池
+      sw_l3: 电池化学品
+      market_cap_rank: 10
+      first_valuation_date: '2018-01-02'
+    - code: '002074'
+      name: 国轩高科
+      exchange: SZ
+      sw_l2: 电池
+      sw_l3: 锂电池
+      market_cap_rank: 11
+      first_valuation_date: '2018-01-02'
+    - code: '300390'
+      name: 天华新能
+      exchange: SZ
+      sw_l2: 电池
+      sw_l3: 电池化学品
+      market_cap_rank: 13
+      first_valuation_date: '2018-01-02'
+    alternates:
+    - code: '300207'
+      name: 欣旺达
+      exchange: SZ
+      sw_l2: 电池
+      sw_l3: 锂电池
+      market_cap_rank: 15
+      first_valuation_date: '2018-01-02'
+    - code: '002340'
+      name: 格林美
+      exchange: SZ
+      sw_l2: 电池
+      sw_l3: 电池化学品
+      market_cap_rank: 16
+      first_valuation_date: '2018-01-02'
+    - code: '002245'
+      name: 蔚蓝锂芯
+      exchange: SZ
+      sw_l2: 电池
+      sw_l3: 锂电池
+      market_cap_rank: 17
+      first_valuation_date: '2018-01-02'
+    excluded_while_scanning:
+    - code: '301217'
+      name: 铜冠铜箔
+      exchange: SZ
+      sw_l2: 电池
+      sw_l3: 锂电池
+      market_cap_rank: 3
+      first_valuation_date: '2022-01-27'
+      reason: 估值数据始于 2022-01-27，2019 年不完整
+    - code: '301511'
+      name: 德福科技
+      exchange: SZ
+      sw_l2: 电池
+      sw_l3: 锂电池
+      market_cap_rank: 4
+      first_valuation_date: '2023-08-17'
+      reason: 估值数据始于 2023-08-17，2019 年不完整
+    - code: '301358'
+      name: 湖南裕能
+      exchange: SZ
+      sw_l2: 电池
+      sw_l3: 电池化学品
+      market_cap_rank: 12
+      first_valuation_date: '2023-02-09'
+      reason: 估值数据始于 2023-02-09，2019 年不完整
+    - code: '300919'
+      name: 中伟新材
+      exchange: SZ
+      sw_l2: 电池
+      sw_l3: 电池化学品
+      market_cap_rank: 14
+      first_valuation_date: '2020-12-23'
+      reason: 估值数据始于 2020-12-23，2019 年不完整
+  半导体:
+    sw_l2:
+    - 半导体
+    note: 龙头多在 2019 年后上市（如中芯国际、寒武纪、海光信息），因数据不完整被排除；入选公司为市值第 5—45 名，数据完整性优先于代表性
+    selected:
+    - code: '002371'
+      name: 北方华创
+      exchange: SZ
+      sw_l2: 半导体
+      sw_l3: 半导体设备
+      market_cap_rank: 5
+      first_valuation_date: '2018-01-02'
+    - code: '603986'
+      name: 兆易创新
+      exchange: SH
+      sw_l2: 半导体
+      sw_l3: 数字芯片设计
+      market_cap_rank: 8
+      first_valuation_date: '2018-01-02'
+    - code: '300604'
+      name: 长川科技
+      exchange: SZ
+      sw_l2: 半导体
+      sw_l3: 半导体设备
+      market_cap_rank: 16
+      first_valuation_date: '2018-01-02'
+    - code: '600584'
+      name: 长电科技
+      exchange: SH
+      sw_l2: 半导体
+      sw_l3: 集成电路封测
+      market_cap_rank: 23
+      first_valuation_date: '2018-01-02'
+    - code: '603501'
+      name: 豪威集团
+      exchange: SH
+      sw_l2: 半导体
+      sw_l3: 数字芯片设计
+      market_cap_rank: 28
+      first_valuation_date: '2018-01-02'
+    - code: '002156'
+      name: 通富微电
+      exchange: SZ
+      sw_l2: 半导体
+      sw_l3: 集成电路封测
+      market_cap_rank: 29
+      first_valuation_date: '2018-01-02'
+    - code: '300661'
+      name: 圣邦股份
+      exchange: SZ
+      sw_l2: 半导体
+      sw_l3: 模拟芯片设计
+      market_cap_rank: 32
+      first_valuation_date: '2018-01-02'
+    - code: '300223'
+      name: 君正股份
+      exchange: SZ
+      sw_l2: 半导体
+      sw_l3: 数字芯片设计
+      market_cap_rank: 41
+      first_valuation_date: '2018-01-02'
+    - code: '300666'
+      name: 江丰电子
+      exchange: SZ
+      sw_l2: 半导体
+      sw_l3: 半导体材料
+      market_cap_rank: 42
+      first_valuation_date: '2018-01-02'
+    - code: 002409
+      name: 雅克科技
+      exchange: SZ
+      sw_l2: 半导体
+      sw_l3: 半导体材料
+      market_cap_rank: 45
+      first_valuation_date: '2018-01-02'
+    alternates:
+    - code: 002185
+      name: 华天科技
+      exchange: SZ
+      sw_l2: 半导体
+      sw_l3: 集成电路封测
+      market_cap_rank: 50
+      first_valuation_date: '2018-01-02'
+    - code: '600460'
+      name: 士兰微
+      exchange: SH
+      sw_l2: 半导体
+      sw_l3: 分立器件
+      market_cap_rank: 51
+      first_valuation_date: '2018-01-02'
+    - code: 002049
+      name: 紫光国微
+      exchange: SZ
+      sw_l2: 半导体
+      sw_l3: 数字芯片设计
+      market_cap_rank: 55
+      first_valuation_date: '2018-01-02'
+    excluded_while_scanning:
+    - code: '688825'
+      name: 长鑫科技
+      exchange: SH
+      sw_l2: 半导体
+      sw_l3: 数字芯片设计
+      market_cap_rank: 1
+      first_valuation_date: '2026-07-27'
+      reason: 估值数据始于 2026-07-27，2019 年不完整
+    - code: '688981'
+      name: 中芯国际
+      exchange: SH
+      sw_l2: 半导体
+      sw_l3: 集成电路制造
+      market_cap_rank: 2
+      first_valuation_date: '2020-07-16'
+      reason: 估值数据始于 2020-07-16，2019 年不完整
+    - code: '688256'
+      name: 寒武纪
+      exchange: SH
+      sw_l2: 半导体
+      sw_l3: 数字芯片设计
+      market_cap_rank: 3
+      first_valuation_date: '2020-07-20'
+      reason: 估值数据始于 2020-07-20，2019 年不完整
+    - code: '688041'
+      name: 海光信息
+      exchange: SH
+      sw_l2: 半导体
+      sw_l3: 数字芯片设计
+      market_cap_rank: 4
+      first_valuation_date: '2022-08-12'
+      reason: 估值数据始于 2022-08-12，2019 年不完整
+    - code: '688347'
+      name: 华虹宏力
+      exchange: SH
+      sw_l2: 半导体
+      sw_l3: 集成电路制造
+      market_cap_rank: 6
+      first_valuation_date: '2023-08-07'
+      reason: 估值数据始于 2023-08-07，2019 年不完整
+    - code: '688012'
+      name: 中微公司
+      exchange: SH
+      sw_l2: 半导体
+      sw_l3: 半导体设备
+      market_cap_rank: 7
+      first_valuation_date: '2019-07-22'
+      reason: 估值数据始于 2019-07-22，2019 年不完整
+    - code: '688820'
+      name: 盛合晶微
+      exchange: SH
+      sw_l2: 半导体
+      sw_l3: 集成电路封测
+      market_cap_rank: 9
+      first_valuation_date: '2026-04-21'
+      reason: 估值数据始于 2026-04-21，2019 年不完整
+    - code: '688008'
+      name: 澜起科技
+      exchange: SH
+      sw_l2: 半导体
+      sw_l3: 数字芯片设计
+      market_cap_rank: 10
+      first_valuation_date: '2019-07-22'
+      reason: 估值数据始于 2019-07-22，2019 年不完整
+    - code: '688498'
+      name: 源杰科技
+      exchange: SH
+      sw_l2: 半导体
+      sw_l3: 分立器件
+      market_cap_rank: 11
+      first_valuation_date: '2022-12-21'
+      reason: 估值数据始于 2022-12-21，2019 年不完整
+    - code: '688802'
+      name: 沐曦股份
+      exchange: SH
+      sw_l2: 半导体
+      sw_l3: 数字芯片设计
+      market_cap_rank: 12
+      first_valuation_date: '2025-12-17'
+      reason: 估值数据始于 2025-12-17，2019 年不完整
+    - code: '688801'
+      name: C燧原
+      exchange: SH
+      sw_l2: 半导体
+      sw_l3: 数字芯片设计
+      market_cap_rank: 13
+      first_valuation_date: '2026-09-11'
+      reason: 估值数据始于 2026-09-11，2019 年不完整
+    - code: '688072'
+      name: 拓荆科技
+      exchange: SH
+      sw_l2: 半导体
+      sw_l3: 半导体设备
+      market_cap_rank: 14
+      first_valuation_date: '2022-04-20'
+      reason: 估值数据始于 2022-04-20，2019 年不完整
+    - code: '688795'
+      name: 摩尔线程
+      exchange: SH
+      sw_l2: 半导体
+      sw_l3: 数字芯片设计
+      market_cap_rank: 15
+      first_valuation_date: '2025-12-05'
+      reason: 估值数据始于 2025-12-05，2019 年不完整
+    - code: '301666'
+      name: 大普微
+      exchange: SZ
+      sw_l2: 半导体
+      sw_l3: 数字芯片设计
+      market_cap_rank: 17
+      first_valuation_date: '2026-04-16'
+      reason: 估值数据始于 2026-04-16，2019 年不完整
+    - code: '301308'
+      name: 江波龙
+      exchange: SZ
+      sw_l2: 半导体
+      sw_l3: 数字芯片设计
+      market_cap_rank: 18
+      first_valuation_date: '2022-08-05'
+      reason: 估值数据始于 2022-08-05，2019 年不完整
+    - code: '688082'
+      name: 盛美上海
+      exchange: SH
+      sw_l2: 半导体
+      sw_l3: 半导体设备
+      market_cap_rank: 19
+      first_valuation_date: '2021-11-18'
+      reason: 估值数据始于 2021-11-18，2019 年不完整
+    - code: '688120'
+      name: 华海清科
+      exchange: SH
+      sw_l2: 半导体
+      sw_l3: 半导体设备
+      market_cap_rank: 20
+      first_valuation_date: '2022-06-08'
+      reason: 估值数据始于 2022-06-08，2019 年不完整
+    - code: '688702'
+      name: 盛科通信
+      exchange: SH
+      sw_l2: 半导体
+      sw_l3: 数字芯片设计
+      market_cap_rank: 21
+      first_valuation_date: '2023-09-14'
+      reason: 估值数据始于 2023-09-14，2019 年不完整
+    - code: '688361'
+      name: 中科飞测
+      exchange: SH
+      sw_l2: 半导体
+      sw_l3: 半导体设备
+      market_cap_rank: 22
+      first_valuation_date: '2023-05-19'
+      reason: 估值数据始于 2023-05-19，2019 年不完整
+    - code: '688146'
+      name: 中船特气
+      exchange: SH
+      sw_l2: 半导体
+      sw_l3: 半导体材料
+      market_cap_rank: 24
+      first_valuation_date: '2023-04-21'
+      reason: 估值数据始于 2023-04-21，2019 年不完整
+    - code: '688783'
+      name: 西安奕材
+      exchange: SH
+      sw_l2: 半导体
+      sw_l3: 半导体材料
+      market_cap_rank: 25
+      first_valuation_date: '2025-10-28'
+      reason: 估值数据始于 2025-10-28，2019 年不完整
+    - code: '688521'
+      name: 芯原股份
+      exchange: SH
+      sw_l2: 半导体
+      sw_l3: 数字芯片设计
+      market_cap_rank: 26
+      first_valuation_date: '2020-08-18'
+      reason: 估值数据始于 2020-08-18，2019 年不完整
+    - code: '688525'
+      name: 佰维存储
+      exchange: SH
+      sw_l2: 半导体
+      sw_l3: 数字芯片设计
+      market_cap_rank: 27
+      first_valuation_date: '2022-12-30'
+      reason: 估值数据始于 2022-12-30，2019 年不完整
+    - code: 001309
+      name: 德明利
+      exchange: SZ
+      sw_l2: 半导体
+      sw_l3: 数字芯片设计
+      market_cap_rank: 30
+      first_valuation_date: '2022-07-01'
+      reason: 估值数据始于 2022-07-01，2019 年不完整
+    - code: '688002'
+      name: 睿创微纳
+      exchange: SH
+      sw_l2: 半导体
+      sw_l3: 模拟芯片设计
+      market_cap_rank: 31
+      first_valuation_date: '2019-07-22'
+      reason: 估值数据始于 2019-07-22，2019 年不完整
+    - code: '688126'
+      name: 沪硅产业
+      exchange: SH
+      sw_l2: 半导体
+      sw_l3: 半导体材料
+      market_cap_rank: 33
+      first_valuation_date: '2020-04-20'
+      reason: 估值数据始于 2020-04-20，2019 年不完整
+    - code: '688249'
+      name: 晶合集成
+      exchange: SH
+      sw_l2: 半导体
+      sw_l3: 集成电路制造
+      market_cap_rank: 34
+      first_valuation_date: '2023-05-05'
+      reason: 估值数据始于 2023-05-05，2019 年不完整
+    - code: '688396'
+      name: 华润微
+      exchange: SH
+      sw_l2: 半导体
+      sw_l3: 集成电路制造
+      market_cap_rank: 35
+      first_valuation_date: '2020-02-27'
+      reason: 估值数据始于 2020-02-27，2019 年不完整
+    - code: '603893'
+      name: 瑞芯微
+      exchange: SH
+      sw_l2: 半导体
+      sw_l3: 数字芯片设计
+      market_cap_rank: 36
+      first_valuation_date: '2020-02-07'
+      reason: 估值数据始于 2020-02-07，2019 年不完整
+    - code: '688200'
+      name: 华峰测控
+      exchange: SH
+      sw_l2: 半导体
+      sw_l3: 半导体设备
+      market_cap_rank: 37
+      first_valuation_date: '2020-02-18'
+      reason: 估值数据始于 2020-02-18，2019 年不完整
+    - code: '688729'
+      name: 屹唐股份
+      exchange: SH
+      sw_l2: 半导体
+      sw_l3: 半导体设备
+      market_cap_rank: 38
+      first_valuation_date: '2025-07-08'
+      reason: 估值数据始于 2025-07-08，2019 年不完整
+    - code: '688469'
+      name: 芯联集成
+      exchange: SH
+      sw_l2: 半导体
+      sw_l3: 集成电路制造
+      market_cap_rank: 39
+      first_valuation_date: '2023-05-10'
+      reason: 估值数据始于 2023-05-10，2019 年不完整
+    - code: '688037'
+      name: 芯源微
+      exchange: SH
+      sw_l2: 半导体
+      sw_l3: 半导体设备
+      market_cap_rank: 40
+      first_valuation_date: '2019-12-16'
+      reason: 估值数据始于 2019-12-16，2019 年不完整
+    - code: '688432'
+      name: 有研硅
+      exchange: SH
+      sw_l2: 半导体
+      sw_l3: 半导体材料
+      market_cap_rank: 43
+      first_valuation_date: '2022-11-10'
+      reason: 估值数据始于 2022-11-10，2019 年不完整
+    - code: '688809'
+      name: 强一股份
+      exchange: SH
+      sw_l2: 半导体
+      sw_l3: 半导体设备
+      market_cap_rank: 44
+      first_valuation_date: '2025-12-30'
+      reason: 估值数据始于 2025-12-30，2019 年不完整
+    - code: '688172'
+      name: 燕东微
+      exchange: SH
+      sw_l2: 半导体
+      sw_l3: 分立器件
+      market_cap_rank: 46
+      first_valuation_date: '2022-12-16'
+      reason: 估值数据始于 2022-12-16，2019 年不完整
+    - code: '688766'
+      name: 普冉股份
+      exchange: SH
+      sw_l2: 半导体
+      sw_l3: 数字芯片设计
+      market_cap_rank: 47
+      first_valuation_date: '2021-08-23'
+      reason: 估值数据始于 2021-08-23，2019 年不完整
+    - code: '688048'
+      name: 长光华芯
+      exchange: SH
+      sw_l2: 半导体
+      sw_l3: 分立器件
+      market_cap_rank: 48
+      first_valuation_date: '2022-04-01'
+      reason: 估值数据始于 2022-04-01，2019 年不完整
+    - code: '688409'
+      name: 富创精密
+      exchange: SH
+      sw_l2: 半导体
+      sw_l3: 半导体设备
+      market_cap_rank: 49
+      first_valuation_date: '2022-10-10'
+      reason: 估值数据始于 2022-10-10，2019 年不完整
+    - code: '688110'
+      name: 东芯股份
+      exchange: SH
+      sw_l2: 半导体
+      sw_l3: 数字芯片设计
+      market_cap_rank: 52
+      first_valuation_date: '2021-12-10'
+      reason: 估值数据始于 2021-12-10，2019 年不完整
+    - code: '688141'
+      name: 杰华特
+      exchange: SH
+      sw_l2: 半导体
+      sw_l3: 模拟芯片设计
+      market_cap_rank: 53
+      first_valuation_date: '2022-12-23'
+      reason: 估值数据始于 2022-12-23，2019 年不完整
+    - code: '688234'
+      name: 天岳先进
+      exchange: SH
+      sw_l2: 半导体
+      sw_l3: 半导体材料
+      market_cap_rank: 54
+      first_valuation_date: '2022-01-12'
+      reason: 估值数据始于 2022-01-12，2019 年不完整
+  化学制药:
+    sw_l2:
+    - 化学制药
+    selected:
+    - code: '600276'
+      name: 恒瑞医药
+      exchange: SH
+      sw_l2: 化学制药
+      sw_l3: 化学制剂
+      market_cap_rank: 2
+      first_valuation_date: '2018-01-02'
+    - code: '002653'
+      name: 海思科
+      exchange: SZ
+      sw_l2: 化学制药
+      sw_l3: 化学制剂
+      market_cap_rank: 4
+      first_valuation_date: '2018-01-02'
+    - code: '002422'
+      name: 科伦药业
+      exchange: SZ
+      sw_l2: 化学制药
+      sw_l3: 化学制剂
+      market_cap_rank: 5
+      first_valuation_date: '2018-01-02'
+    - code: '600196'
+      name: 复星医药
+      exchange: SH
+      sw_l2: 化学制药
+      sw_l3: 化学制剂
+      market_cap_rank: 7
+      first_valuation_date: '2018-01-02'
+    - code: 000963
+      name: 华东医药
+      exchange: SZ
+      sw_l2: 化学制药
+      sw_l3: 化学制剂
+      market_cap_rank: 9
+      first_valuation_date: '2018-01-02'
+    - code: 002294
+      name: 信立泰
+      exchange: SZ
+      sw_l2: 化学制药
+      sw_l3: 化学制剂
+      market_cap_rank: 11
+      first_valuation_date: '2018-01-02'
+    - code: 000739
+      name: 普洛药业
+      exchange: SZ
+      sw_l2: 化学制药
+      sw_l3: 原料药
+      market_cap_rank: 13
+      first_valuation_date: '2018-01-02'
+    - code: '600521'
+      name: 华海药业
+      exchange: SH
+      sw_l2: 化学制药
+      sw_l3: 化学制剂
+      market_cap_rank: 15
+      first_valuation_date: '2018-01-02'
+    - code: '000513'
+      name: 丽珠集团
+      exchange: SZ
+      sw_l2: 化学制药
+      sw_l3: 化学制剂
+      market_cap_rank: 16
+      first_valuation_date: '2018-01-02'
+    - code: '002262'
+      name: 恩华药业
+      exchange: SZ
+      sw_l2: 化学制药
+      sw_l3: 化学制剂
+      market_cap_rank: 17
+      first_valuation_date: '2018-01-02'
+    alternates:
+    - code: '300255'
+      name: 常山药业
+      exchange: SZ
+      sw_l2: 化学制药
+      sw_l3: 化学制剂
+      market_cap_rank: 18
+      first_valuation_date: '2018-01-02'
+    - code: '300199'
+      name: 翰宇药业
+      exchange: SZ
+      sw_l2: 化学制药
+      sw_l3: 化学制剂
+      market_cap_rank: 19
+      first_valuation_date: '2018-01-02'
+    - code: '300558'
+      name: 贝达药业
+      exchange: SZ
+      sw_l2: 化学制药
+      sw_l3: 化学制剂
+      market_cap_rank: 20
+      first_valuation_date: '2018-01-02'
+    excluded_while_scanning:
+    - code: '688235'
+      name: 百济神州
+      exchange: SH
+      sw_l2: 化学制药
+      sw_l3: 化学制剂
+      market_cap_rank: 1
+      first_valuation_date: '2021-12-15'
+      reason: 估值数据始于 2021-12-15，2019 年不完整
+    - code: '688506'
+      name: 百利天恒
+      exchange: SH
+      sw_l2: 化学制药
+      sw_l3: 化学制剂
+      market_cap_rank: 3
+      first_valuation_date: '2023-01-06'
+      reason: 估值数据始于 2023-01-06，2019 年不完整
+    - code: '300765'
+      name: 石药创新
+      exchange: SZ
+      sw_l2: 化学制药
+      sw_l3: 原料药
+      market_cap_rank: 6
+      first_valuation_date: '2019-03-22'
+      reason: 估值数据始于 2019-03-22，2019 年不完整
+    - code: '688428'
+      name: 诺诚健华
+      exchange: SH
+      sw_l2: 化学制药
+      sw_l3: 化学制剂
+      market_cap_rank: 8
+      first_valuation_date: '2022-09-21'
+      reason: 估值数据始于 2022-09-21，2019 年不完整
+    - code: '688578'
+      name: 艾力斯
+      exchange: SH
+      sw_l2: 化学制药
+      sw_l3: 化学制剂
+      market_cap_rank: 10
+      first_valuation_date: '2020-12-02'
+      reason: 估值数据始于 2020-12-02，2019 年不完整
+    - code: '688266'
+      name: 泽璟制药
+      exchange: SH
+      sw_l2: 化学制药
+      sw_l3: 化学制剂
+      market_cap_rank: 12
+      first_valuation_date: '2020-01-23'
+      reason: 估值数据始于 2020-01-23，2019 年不完整
+    - code: '688192'
+      name: 迪哲医药
+      exchange: SH
+      sw_l2: 化学制药
+      sw_l3: 化学制剂
+      market_cap_rank: 14
+      first_valuation_date: '2021-12-10'
+      reason: 估值数据始于 2021-12-10，2019 年不完整

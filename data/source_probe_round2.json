@@ -1,0 +1,138 @@
+{
+  "akshare_version": "1.18.96",
+  "per_symbol": {
+    "stock_zh_a_hist_hfq_retry": {
+      "600519": {
+        "ok": false,
+        "error": "ConnectionError: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))"
+      },
+      "600036": {
+        "ok": false,
+        "error": "ConnectionError: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))"
+      }
+    },
+    "stock_zh_a_daily_hfq": {
+      "600519": {
+        "ok": true,
+        "seconds": 5.6,
+        "rows": 1699,
+        "columns": [
+          "date",
+          "open",
+          "high",
+          "low",
+          "close",
+          "volume",
+          "amount",
+          "outstanding_share",
+          "turnover"
+        ],
+        "fields": {}
+      },
+      "600036": {
+        "ok": true,
+        "seconds": 4.5,
+        "rows": 1699,
+        "columns": [
+          "date",
+          "open",
+          "high",
+          "low",
+          "close",
+          "volume",
+          "amount",
+          "outstanding_share",
+          "turnover"
+        ],
+        "fields": {}
+      }
+    },
+    "stock_zh_a_hist_tx_hfq": {
+      "600519": {
+        "ok": true,
+        "seconds": 13.3,
+        "rows": 1699,
+        "columns": [
+          "date",
+          "open",
+          "close",
+          "high",
+          "low",
+          "volume",
+          "turnover",
+          "amount"
+        ],
+        "fields": {}
+      },
+      "600036": {
+        "ok": true,
+        "seconds": 14.2,
+        "rows": 1699,
+        "columns": [
+          "date",
+          "open",
+          "close",
+          "high",
+          "low",
+          "volume",
+          "turnover",
+          "amount"
+        ],
+        "fields": {}
+      }
+    },
+    "stock_individual_basic_info_xq": {
+      "600519": {
+        "ok": false,
+        "error": "APIError: API Error: Xueqiu company endpoint requires a valid xq_a_token or login session; anonymous access is currently restricted, please pass a valid token via `token=`. Upstream returned 400016: 遇到错误，请刷新页面或"
+      },
+      "600036": {
+        "ok": false,
+        "error": "APIError: API Error: Xueqiu company endpoint requires a valid xq_a_token or login session; anonymous access is currently restricted, please pass a valid token via `token=`. Upstream returned 400016: 遇到错误，请刷新页面或"
+      }
+    }
+  },
+  "global": {
+    "sw_index_second_info": {
+      "ok": true,
+      "seconds": 9.2,
+      "rows": 131,
+      "columns": [
+        "行业代码",
+        "行业名称",
+        "上级行业",
+        "成份个数",
+        "静态市盈率",
+        "TTM(滚动)市盈率",
+        "市净率",
+        "静态股息率"
+      ]
+    },
+    "stock_industry_clf_hist_sw": {
+      "ok": false,
+      "error": "SSLError: HTTPSConnectionPool(host='www.swsresearch.com', port=443): Max retries exceeded with url: /swindex/pdf/SwClass2021/StockClassifyUse_stock.xls (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CER"
+    },
+    "stock_info_sh_name_code": {
+      "ok": true,
+      "seconds": 25.8,
+      "rows": 1702,
+      "columns": [
+        "证券代码",
+        "证券简称",
+        "证券全称",
+        "公司简称",
+        "公司全称",
+        "上市日期"
+      ]
+    },
+    "stock_info_sz_name_code": {
+      "ok": false,
+      "error": "ConnectionError: ('Connection aborted.', ConnectionResetError(10054, '远程主机强迫关闭了一个现有的连接。', None, 10054, None))"
+    },
+    "stock_board_industry_name_em_retry": {
+      "ok": false,
+      "error": "ConnectionError: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))"
+    }
+  },
+  "probed_at": "2026-09-18T00:40:42+10:00"
+}

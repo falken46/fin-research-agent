@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "experiment": "e2",
+  "dataset": "dev",
+  "repeats": 1,
+  "git_short": "7a88e15",
+  "started_at": "2026-09-19T02:03:29.714191+10:00",
+  "model": {
+    "requested": "deepseek-flash",
+    "thinking": "enabled",
+    "reasoning_effort": "high"
+  },
+  "pricing": {
+    "version": "2026-09-18",
+    "currency": "CNY"
+  },
+  "snapshot_sha256": "5222a4bcb0c3aae09feef341f3f9dc1e5781e8d6b9be3d17ad52e33a173d153e",
+  "eval_database_sha256": "6b73f3a81322d482a4ff5730178fdb823e0d3255947164a84642276e63b18f0f",
+  "snapshot_fingerprint": "f8da943410a7",
+  "dataset_hashes": {
+    "dev.jsonl": "226b3d91e939323f4a43a51aa98915d91aec107101b016ff6742a96227b58b6d",
+    "gold_answers.json": "7daa61d6d499ee41a7135446b99d3ed0420dd21191108395b4ba8ba742405795"
+  },
+  "prompt_source_sha": "65b8a7b1367768773c280bf5b1980644af3ce6ba5128ad20a540f6c1286618bd",
+  "tool_schema_sha": "08bcba596fcfdf555ff5858682e95a1d1eabc7299791090ca0bc3008613bfa9a",
+  "profiles": [
+    "constrained",
+    "no_offload"
+  ],
+  "response_models": [
+    "deepseek-flash"
+  ],
+  "system_fingerprints": [
+    "aeb56401ca74e127821c4f9126dcb669"
+  ],
+  "prompt_versions": [
+    "23b99a61ac74"
+  ],
+  "finished_at": "2026-09-19T02:09:04.731570+10:00",
+  "reused_constrained_from": "<repo>\\eval\\reports\\dev_freeze_e1"
+}

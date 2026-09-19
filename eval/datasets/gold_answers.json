@@ -1,0 +1,688 @@
+{
+  "version": 1,
+  "snapshot": {
+    "path": "data/snapshot/fin.duckdb",
+    "sha256": "5222a4bcb0c3aae09feef341f3f9dc1e5781e8d6b9be3d17ad52e33a173d153e"
+  },
+  "datasets": {
+    "dev.jsonl": "226b3d91e939323f4a43a51aa98915d91aec107101b016ff6742a96227b58b6d",
+    "test.jsonl": "ca77d40e1e11158f6d596ab36b703e278731ea3e4d6266914083c4ba6607a251"
+  },
+  "answers": {
+    "d001": {
+      "answer_type": "number",
+      "status": "answered",
+      "value": 174144069958.24997,
+      "unit": "yuan"
+    },
+    "d002": {
+      "answer_type": "number",
+      "status": "answered",
+      "value": 13.44,
+      "unit": "percent"
+    },
+    "d003": {
+      "answer_type": "number",
+      "status": "answered",
+      "value": 44121248000.0,
+      "unit": "yuan"
+    },
+    "d004": {
+      "answer_type": "number",
+      "status": "answered",
+      "value": 53.035844,
+      "unit": "percent"
+    },
+    "d005": {
+      "answer_type": "ranking",
+      "status": "answered",
+      "items": [
+        "600809",
+        "600519",
+        "000568",
+        "600779",
+        "603198",
+        "000596",
+        "603369",
+        "000858",
+        "002304",
+        "000799"
+      ]
+    },
+    "d006": {
+      "answer_type": "ranking",
+      "status": "answered",
+      "items": [
+        "601398",
+        "601939",
+        "601288",
+        "601988",
+        "600036",
+        "601328",
+        "601166",
+        "601998",
+        "000001",
+        "600000"
+      ]
+    },
+    "d007": {
+      "answer_type": "ranking",
+      "status": "answered",
+      "items": [
+        "300750",
+        "300014",
+        "002074",
+        "002709",
+        "300390",
+        "603659",
+        "300450",
+        "002812",
+        "300037",
+        "002850"
+      ]
+    },
+    "d008": {
+      "answer_type": "ranking",
+      "status": "answered",
+      "items": [
+        "300604",
+        "300661",
+        "603986",
+        "002371",
+        "300223",
+        "002409",
+        "603501",
+        "300666",
+        "002156",
+        "600584"
+      ]
+    },
+    "d009": {
+      "answer_type": "number",
+      "status": "answered",
+      "value": 14.405265005542933,
+      "unit": "percent"
+    },
+    "d010": {
+      "answer_type": "number",
+      "status": "answered",
+      "value": 53.131602221801174,
+      "unit": "percent"
+    },
+    "d011": {
+      "answer_type": "number",
+      "status": "answered",
+      "value": -0.5070863163704753,
+      "unit": "percent"
+    },
+    "d012": {
+      "answer_type": "number",
+      "status": "answered",
+      "value": 3.29605650382578,
+      "unit": "percent"
+    },
+    "d013": {
+      "answer_type": "number",
+      "status": "answered",
+      "value": 22.954679223072397,
+      "unit": "percent"
+    },
+    "d014": {
+      "answer_type": "number",
+      "status": "answered",
+      "value": 35.31489111241907,
+      "unit": "percent"
+    },
+    "d015": {
+      "answer_type": "list",
+      "status": "answered",
+      "items": [
+        "000568",
+        "000596",
+        "000858",
+        "600519",
+        "600779",
+        "600809",
+        "603198",
+        "603369"
+      ]
+    },
+    "d016": {
+      "answer_type": "list",
+      "status": "answered",
+      "items": [
+        "000001",
+        "601288",
+        "601939"
+      ]
+    },
+    "d017": {
+      "answer_type": "list",
+      "status": "answered",
+      "items": [
+        "002074",
+        "002709",
+        "002850",
+        "300014",
+        "300037",
+        "300390",
+        "300750",
+        "603659"
+      ]
+    },
+    "d018": {
+      "answer_type": "not_applicable",
+      "status": "not_applicable"
+    },
+    "d019": {
+      "answer_type": "not_applicable",
+      "status": "not_applicable"
+    },
+    "d020": {
+      "answer_type": "not_applicable",
+      "status": "not_applicable"
+    },
+    "t001": {
+      "answer_type": "number",
+      "status": "answered",
+      "value": 6.023,
+      "unit": "yuan_per_share"
+    },
+    "t002": {
+      "answer_type": "number",
+      "status": "answered",
+      "value": 72.154636,
+      "unit": "percent"
+    },
+    "t003": {
+      "answer_type": "number",
+      "status": "answered",
+      "value": 821803000000.0,
+      "unit": "yuan"
+    },
+    "t004": {
+      "answer_type": "number",
+      "status": "answered",
+      "value": 4433732894.55,
+      "unit": "yuan"
+    },
+    "t005": {
+      "answer_type": "number",
+      "status": "answered",
+      "value": 14.3747,
+      "unit": "percent"
+    },
+    "t006": {
+      "answer_type": "number",
+      "status": "answered",
+      "value": 18.225145,
+      "unit": "percent"
+    },
+    "t007": {
+      "answer_type": "number",
+      "status": "answered",
+      "value": 23526279785.46,
+      "unit": "yuan"
+    },
+    "t008": {
+      "answer_type": "number",
+      "status": "answered",
+      "value": 6336527014.75,
+      "unit": "yuan"
+    },
+    "t009": {
+      "answer_type": "number",
+      "status": "answered",
+      "value": 9.48,
+      "unit": "percent"
+    },
+    "t010": {
+      "answer_type": "number",
+      "status": "answered",
+      "value": 35.521844,
+      "unit": "percent"
+    },
+    "t011": {
+      "answer_type": "ranking",
+      "status": "answered",
+      "items": [
+        "600276",
+        "002262",
+        "000513",
+        "002422",
+        "002294",
+        "002653",
+        "600521",
+        "000739",
+        "600196",
+        "000963"
+      ]
+    },
+    "t012": {
+      "answer_type": "ranking",
+      "status": "answered",
+      "items": [
+        "600519",
+        "000858",
+        "000568",
+        "002304",
+        "600809",
+        "000596",
+        "603369",
+        "603198",
+        "600779",
+        "000799"
+      ]
+    },
+    "t013": {
+      "answer_type": "ranking",
+      "status": "answered",
+      "items": [
+        "600036",
+        "601288",
+        "601939",
+        "601398",
+        "601998",
+        "000001",
+        "601166",
+        "601988",
+        "601328",
+        "600000"
+      ]
+    },
+    "t014": {
+      "answer_type": "ranking",
+      "status": "answered",
+      "items": [
+        "002074",
+        "300450",
+        "300750",
+        "300014",
+        "603659",
+        "002812",
+        "002709",
+        "300037",
+        "002850",
+        "300390"
+      ]
+    },
+    "t015": {
+      "answer_type": "ranking",
+      "status": "answered",
+      "items": [
+        "600584",
+        "002156",
+        "002371",
+        "603501",
+        "603986",
+        "002409",
+        "300223",
+        "300661",
+        "300666",
+        "300604"
+      ]
+    },
+    "t016": {
+      "answer_type": "ranking",
+      "status": "answered",
+      "items": [
+        "600196",
+        "002422",
+        "000513",
+        "000963",
+        "000739",
+        "600276",
+        "600521",
+        "002294",
+        "002262",
+        "002653"
+      ]
+    },
+    "t017": {
+      "answer_type": "ranking",
+      "status": "answered",
+      "items": [
+        "600519",
+        "600779",
+        "000568",
+        "000799",
+        "000596",
+        "000858",
+        "002304",
+        "600809",
+        "603369",
+        "603198"
+      ]
+    },
+    "t018": {
+      "answer_type": "ranking",
+      "status": "answered",
+      "items": [
+        "600036",
+        "601166",
+        "600000",
+        "000001",
+        "601939",
+        "601328",
+        "601998",
+        "601398",
+        "601988",
+        "601288"
+      ]
+    },
+    "t019": {
+      "answer_type": "ranking",
+      "status": "answered",
+      "items": [
+        "300750",
+        "002850",
+        "300450",
+        "603659",
+        "300037",
+        "300014",
+        "002074",
+        "002709",
+        "300390",
+        "002812"
+      ]
+    },
+    "t020": {
+      "answer_type": "ranking",
+      "status": "answered",
+      "items": [
+        "603501",
+        "600584",
+        "603986",
+        "002371",
+        "002156",
+        "300223",
+        "300661",
+        "002409",
+        "300604",
+        "300666"
+      ]
+    },
+    "t021": {
+      "answer_type": "number",
+      "status": "answered",
+      "value": -3.477699495050224,
+      "unit": "percent"
+    },
+    "t022": {
+      "answer_type": "number",
+      "status": "answered",
+      "value": 0.47055079877267314,
+      "unit": "percent"
+    },
+    "t023": {
+      "answer_type": "number",
+      "status": "answered",
+      "value": 49.95447086982392,
+      "unit": "percent"
+    },
+    "t024": {
+      "answer_type": "number",
+      "status": "answered",
+      "value": 49.28070110268923,
+      "unit": "percent"
+    },
+    "t025": {
+      "answer_type": "number",
+      "status": "answered",
+      "value": 36.410608888646514,
+      "unit": "percent"
+    },
+    "t026": {
+      "answer_type": "number",
+      "status": "answered",
+      "value": 6.57091128982541,
+      "unit": "percent"
+    },
+    "t027": {
+      "answer_type": "number",
+      "status": "answered",
+      "value": 12.271901472914015,
+      "unit": "percent"
+    },
+    "t028": {
+      "answer_type": "number",
+      "status": "answered",
+      "value": 3.843513856098024,
+      "unit": "percent"
+    },
+    "t029": {
+      "answer_type": "number",
+      "status": "answered",
+      "value": 51.465953475935166,
+      "unit": "percent"
+    },
+    "t030": {
+      "answer_type": "number",
+      "status": "answered",
+      "value": 0.8118006816168144,
+      "unit": "percent"
+    },
+    "t031": {
+      "answer_type": "number",
+      "status": "answered",
+      "value": 3.001765744555621,
+      "unit": "percent"
+    },
+    "t032": {
+      "answer_type": "number",
+      "status": "answered",
+      "value": 77.69276044732196,
+      "unit": "percent"
+    },
+    "t033": {
+      "answer_type": "number",
+      "status": "answered",
+      "value": 28.958210712183636,
+      "unit": "percent"
+    },
+    "t034": {
+      "answer_type": "number",
+      "status": "answered",
+      "value": 61.977633902295466,
+      "unit": "percent"
+    },
+    "t035": {
+      "answer_type": "number",
+      "status": "answered",
+      "value": 54.09064155385521,
+      "unit": "percent"
+    },
+    "t036": {
+      "answer_type": "number",
+      "status": "answered",
+      "value": 13.360800470865215,
+      "unit": "percent"
+    },
+    "t037": {
+      "answer_type": "number",
+      "status": "answered",
+      "value": 93.64331959976457,
+      "unit": "percent"
+    },
+    "t038": {
+      "answer_type": "number",
+      "status": "answered",
+      "value": 0.05885815185403178,
+      "unit": "percent"
+    },
+    "t039": {
+      "answer_type": "number",
+      "status": "answered",
+      "value": 30.488522660388465,
+      "unit": "percent"
+    },
+    "t040": {
+      "answer_type": "number",
+      "status": "answered",
+      "value": 55.79752795762213,
+      "unit": "percent"
+    },
+    "t041": {
+      "answer_type": "list",
+      "status": "answered",
+      "items": [
+        "002371"
+      ]
+    },
+    "t042": {
+      "answer_type": "list",
+      "status": "answered",
+      "items": [
+        "000513",
+        "002262",
+        "002294",
+        "002422",
+        "002653",
+        "600276",
+        "600521"
+      ]
+    },
+    "t043": {
+      "answer_type": "list",
+      "status": "answered",
+      "items": [
+        "000568",
+        "000596",
+        "000858",
+        "002304",
+        "600519",
+        "600809"
+      ]
+    },
+    "t044": {
+      "answer_type": "list",
+      "status": "answered",
+      "items": [
+        "600036",
+        "601166",
+        "601288",
+        "601398",
+        "601939",
+        "601988",
+        "601998"
+      ]
+    },
+    "t045": {
+      "answer_type": "list",
+      "status": "answered",
+      "items": [
+        "002709",
+        "002812",
+        "002850",
+        "300037",
+        "300390",
+        "300450",
+        "300750",
+        "603659"
+      ]
+    },
+    "t046": {
+      "answer_type": "list",
+      "status": "answered",
+      "items": [
+        "002156",
+        "002371",
+        "002409",
+        "600584",
+        "603501",
+        "603986"
+      ]
+    },
+    "t047": {
+      "answer_type": "list",
+      "status": "answered",
+      "items": [
+        "000513",
+        "000963",
+        "002294",
+        "002422",
+        "600521"
+      ]
+    },
+    "t048": {
+      "answer_type": "list",
+      "status": "answered",
+      "items": [
+        "000568",
+        "000858",
+        "600519",
+        "600809"
+      ]
+    },
+    "t049": {
+      "answer_type": "list",
+      "status": "answered",
+      "items": [
+        "000001",
+        "600000",
+        "600036",
+        "601166",
+        "601288",
+        "601328",
+        "601398",
+        "601939",
+        "601988",
+        "601998"
+      ]
+    },
+    "t050": {
+      "answer_type": "list",
+      "status": "answered",
+      "items": [
+        "002709",
+        "002812",
+        "002850",
+        "300014",
+        "300390",
+        "300450",
+        "300750",
+        "603659"
+      ]
+    },
+    "t051": {
+      "answer_type": "not_applicable",
+      "status": "not_applicable"
+    },
+    "t052": {
+      "answer_type": "not_applicable",
+      "status": "not_applicable"
+    },
+    "t053": {
+      "answer_type": "not_applicable",
+      "status": "not_applicable"
+    },
+    "t054": {
+      "answer_type": "not_applicable",
+      "status": "not_applicable"
+    },
+    "t055": {
+      "answer_type": "not_applicable",
+      "status": "not_applicable"
+    },
+    "t056": {
+      "answer_type": "not_applicable",
+      "status": "not_applicable"
+    },
+    "t057": {
+      "answer_type": "not_applicable",
+      "status": "not_applicable"
+    },
+    "t058": {
+      "answer_type": "not_applicable",
+      "status": "not_applicable"
+    },
+    "t059": {
+      "answer_type": "not_applicable",
+      "status": "not_applicable"
+    },
+    "t060": {
+      "answer_type": "not_applicable",
+      "status": "not_applicable"
+    }
+  }
+}

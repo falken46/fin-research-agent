@@ -1,0 +1,126 @@
+{
+  "generated_at": "2026-09-18T17:41:57+10:00",
+  "akshare_version": "1.18.96",
+  "universe_sha256": "74fe0323b125d8f40c381c6434020eb6b61ff52c38605dc0c31cf80d4b6bd0bf",
+  "range": {
+    "financial_years": [
+      2019,
+      2025
+    ],
+    "daily": [
+      "20190101",
+      "20251231"
+    ]
+  },
+  "sources": {
+    "stocks": "data/universe.yaml（申万行业）",
+    "financials": "stock_financial_abstract（新浪关键指标）",
+    "financials_cross_check": "stock_financial_analysis_indicator_em（东方财富）",
+    "daily_prices": "stock_zh_a_daily adjust=hfq（新浪）",
+    "valuations": "stock_value_em（东方财富）"
+  },
+  "cache_policy": "prefer_cache",
+  "tables": {
+    "stocks": {
+      "rows": 50,
+      "duplicates_dropped": 0,
+      "columns": [
+        "code",
+        "name",
+        "exchange",
+        "industry",
+        "sw_l2",
+        "sw_l3"
+      ],
+      "sha256": "df162decb6218a539b641e3fc34ea6437ad0c83f01183ee0353d55dd88a7e069"
+    },
+    "financials": {
+      "rows": 350,
+      "duplicates_dropped": 0,
+      "columns": [
+        "code",
+        "report_date",
+        "revenue",
+        "net_profit_parent",
+        "gross_margin",
+        "net_margin",
+        "roe_weighted",
+        "roe_diluted",
+        "debt_to_asset",
+        "operating_cash_flow",
+        "eps_basic"
+      ],
+      "sha256": "d9ef4c107e675094702ec9bbce01ff29d41f6eec25bcf42745082206686d0558"
+    },
+    "daily_prices": {
+      "rows": 84883,
+      "duplicates_dropped": 0,
+      "columns": [
+        "code",
+        "trade_date",
+        "close_hfq",
+        "volume",
+        "amount"
+      ],
+      "sha256": "4375932aadd9cc86bd1c1c68367bf5c20ff1a2206ecfe43064e14aa52cccdf88"
+    },
+    "valuations": {
+      "rows": 84950,
+      "duplicates_dropped": 0,
+      "columns": [
+        "code",
+        "trade_date",
+        "close",
+        "pe_ttm",
+        "pb",
+        "total_mv"
+      ],
+      "sha256": "9313ccdc8b80dff3e3deaef0884a08c623d015086e41e96cb762906fdce4deb1"
+    }
+  },
+  "group_counts": {
+    "白酒": 10,
+    "银行": 10,
+    "电池产业链": 10,
+    "半导体": 10,
+    "化学制药": 10
+  },
+  "substitutions": [],
+  "excluded": [],
+  "source_notes": [],
+  "cross_check": {
+    "checked": 1400,
+    "mismatches": [
+      {
+        "code": "603198",
+        "year": 2020,
+        "field": "roe_weighted",
+        "abs_diff": 0.13
+      },
+      {
+        "code": "603198",
+        "year": 2022,
+        "field": "roe_weighted",
+        "abs_diff": 0.51
+      },
+      {
+        "code": "300450",
+        "year": 2023,
+        "field": "roe_weighted",
+        "abs_diff": 15.16
+      },
+      {
+        "code": "300604",
+        "year": 2021,
+        "field": "roe_weighted",
+        "abs_diff": 0.02
+      },
+      {
+        "code": "300666",
+        "year": 2021,
+        "field": "roe_weighted",
+        "abs_diff": 0.21
+      }
+    ]
+  }
+}

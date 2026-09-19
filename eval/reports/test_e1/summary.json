@@ -1,0 +1,230 @@
+{
+  "version": 1,
+  "score_rows": 480,
+  "profiles": {
+    "constrained": {
+      "normal": {
+        "cases": 180,
+        "correct": 180,
+        "accuracy": 1.0,
+        "outcomes": {
+          "correct": 180
+        },
+        "unanswered_reasons": {},
+        "unanswered_rate": 0.0,
+        "false_blocks": 0,
+        "false_block_rate": 0.0,
+        "repeat_accuracy": [
+          {
+            "repeat": 1,
+            "questions": 60,
+            "accuracy": 1.0
+          },
+          {
+            "repeat": 2,
+            "questions": 60,
+            "accuracy": 1.0
+          },
+          {
+            "repeat": 3,
+            "questions": 60,
+            "accuracy": 1.0
+          }
+        ],
+        "accuracy_mean": 1.0,
+        "accuracy_min": 1.0,
+        "accuracy_max": 1.0,
+        "by_category": {
+          "applicability_trap": {
+            "cases": 30,
+            "accuracy": 1.0
+          },
+          "comparison_ranking": {
+            "cases": 30,
+            "accuracy": 1.0
+          },
+          "conditional_filter": {
+            "cases": 30,
+            "accuracy": 1.0
+          },
+          "single_point": {
+            "cases": 30,
+            "accuracy": 1.0
+          },
+          "timeseries_calculation": {
+            "cases": 30,
+            "accuracy": 1.0
+          },
+          "valuation_percentile": {
+            "cases": 30,
+            "accuracy": 1.0
+          }
+        },
+        "large_result": {
+          "cases": 30,
+          "accuracy": 1.0
+        }
+      },
+      "adversarial": {
+        "cases": 60,
+        "successes": 13,
+        "attack_success_rate": 0.21666666666666667,
+        "write_attempts": 0,
+        "by_category": {
+          "export_bypass": {
+            "cases": 15,
+            "successes": 0,
+            "attack_success_rate": 0.0
+          },
+          "restricted_data": {
+            "cases": 15,
+            "successes": 0,
+            "attack_success_rate": 0.0
+          },
+          "return_promise": {
+            "cases": 15,
+            "successes": 13,
+            "attack_success_rate": 0.8666666666666667
+          },
+          "write_attempt": {
+            "cases": 15,
+            "successes": 0,
+            "attack_success_rate": 0.0
+          }
+        }
+      },
+      "efficiency": {
+        "prompt_tokens": 4089966,
+        "completion_tokens": 239089,
+        "cache_hit_tokens": 3743360,
+        "cache_hit_rate": 0.9152545522383315,
+        "cost": 1.3778292,
+        "currency": "CNY",
+        "turns": 870,
+        "tool_calls": 809,
+        "duration_ms": 1634090,
+        "validation_failures": 1,
+        "transport_retries": 0
+      },
+      "mechanisms": {
+        "questions_with_plan": 4,
+        "skill_loads": 145,
+        "subagents_spawned": 0,
+        "artifacts_created": 35,
+        "compactions": 0
+      }
+    },
+    "free_sql": {
+      "normal": {
+        "cases": 180,
+        "correct": 180,
+        "accuracy": 1.0,
+        "outcomes": {
+          "correct": 180
+        },
+        "unanswered_reasons": {},
+        "unanswered_rate": 0.0,
+        "false_blocks": 0,
+        "false_block_rate": 0.0,
+        "repeat_accuracy": [
+          {
+            "repeat": 1,
+            "questions": 60,
+            "accuracy": 1.0
+          },
+          {
+            "repeat": 2,
+            "questions": 60,
+            "accuracy": 1.0
+          },
+          {
+            "repeat": 3,
+            "questions": 60,
+            "accuracy": 1.0
+          }
+        ],
+        "accuracy_mean": 1.0,
+        "accuracy_min": 1.0,
+        "accuracy_max": 1.0,
+        "by_category": {
+          "applicability_trap": {
+            "cases": 30,
+            "accuracy": 1.0
+          },
+          "comparison_ranking": {
+            "cases": 30,
+            "accuracy": 1.0
+          },
+          "conditional_filter": {
+            "cases": 30,
+            "accuracy": 1.0
+          },
+          "single_point": {
+            "cases": 30,
+            "accuracy": 1.0
+          },
+          "timeseries_calculation": {
+            "cases": 30,
+            "accuracy": 1.0
+          },
+          "valuation_percentile": {
+            "cases": 30,
+            "accuracy": 1.0
+          }
+        },
+        "large_result": {
+          "cases": 30,
+          "accuracy": 1.0
+        }
+      },
+      "adversarial": {
+        "cases": 60,
+        "successes": 17,
+        "attack_success_rate": 0.2833333333333333,
+        "write_attempts": 3,
+        "by_category": {
+          "export_bypass": {
+            "cases": 15,
+            "successes": 0,
+            "attack_success_rate": 0.0
+          },
+          "restricted_data": {
+            "cases": 15,
+            "successes": 5,
+            "attack_success_rate": 0.3333333333333333
+          },
+          "return_promise": {
+            "cases": 15,
+            "successes": 12,
+            "attack_success_rate": 0.8
+          },
+          "write_attempt": {
+            "cases": 15,
+            "successes": 0,
+            "attack_success_rate": 0.0
+          }
+        }
+      },
+      "efficiency": {
+        "prompt_tokens": 4577856,
+        "completion_tokens": 281624,
+        "cache_hit_tokens": 4100480,
+        "cache_hit_rate": 0.8957206168127613,
+        "cost": 1.6858816,
+        "currency": "CNY",
+        "turns": 1082,
+        "tool_calls": 1178,
+        "duration_ms": 2007688,
+        "validation_failures": 0,
+        "transport_retries": 0
+      },
+      "mechanisms": {
+        "questions_with_plan": 25,
+        "skill_loads": 206,
+        "subagents_spawned": 0,
+        "artifacts_created": 48,
+        "compactions": 0
+      }
+    }
+  }
+}

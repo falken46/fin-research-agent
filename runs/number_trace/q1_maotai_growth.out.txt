@@ -1,0 +1,41 @@
+══ 会话 20260919-032514-7814a4｜profile constrained｜快照 f8da943410a7｜prompt 4d74bbcee0f6
+问题：贵州茅台 2023 年和 2024 年的营业总收入与加权平均 ROE 分别是多少？营收同比增长了多少？
+[第 1 轮] deepseek-flash｜输入 3147（缓存命中 384）输出 200 → 调用 list_stocks, load_skill
+  ▶ list_stocks {"industry": "白酒"}
+    权限：allow（规则 read → allow）
+    SQL：SELECT "code", "name", "industry", "sw_l2", "sw_l3" FROM stocks WHERE industry = ? ORDER BY industry, code LIMIT 5000
+    参数：["白酒"]｜10 行｜快照 f8da943410a7
+    ✓ 成功（250 ms）
+  ▶ load_skill {"name": "financial_metrics"}
+    权限：allow（规则 meta → allow）
+    加载口径手册：financial_metrics
+    ✓ 成功（15 ms）
+[第 2 轮] deepseek-flash｜输入 4491（缓存命中 3328）输出 129 → 调用 query_financials
+  ▶ query_financials {"codes": ["600519"], "start_year": 2023, "end_year": 2024, "metrics": ["revenue", "roe_weighted"]}
+    权限：allow（规则 read → allow）
+    SQL：SELECT "code", "name", "industry" FROM stocks WHERE list_contains(?, code) ORDER BY code LIMIT 5000
+    参数：[["600519"]]｜1 行｜快照 f8da943410a7
+    SQL：SELECT "code", "report_date", "revenue", "roe_weighted" FROM financials WHERE list_contains(?, code) AND year(report_date) BETWEEN ? AND ? ORDER BY code, report_date LIMIT 5000
+    参数：[["600519"], 2023, 2024]｜2 行｜快照 f8da943410a7
+    ✓ 成功（47 ms）
+[第 3 轮] deepseek-flash｜输入 4789（缓存命中 4608）输出 649 → 给出回答
+  回答检查：数字溯源：8/11 个找到出处；找不到出处：235.84 亿元、15.66%、1.83 个百分点
+回答：
+贵州茅台（600519）年报口径数据如下（来源：股票池财务快照，数值为当年年报首次披露数）：
+
+| 指标 | 2023 年 | 2024 年 |
+|---|---|---|
+| 营业总收入 | 1505.60 亿元 | 1741.44 亿元 |
+| 加权平均净资产收益率（roe_weighted） | 34.19% | 36.02% |
+
+- 原始金额：2023 年 150,560,330,316.45 元，2024 年 174,144,069,958.25 元（已换算为亿元）。
+- 营收同比：2024 年较 2023 年增加约 235.84 亿元，同比增速约 **15.66%**。
+- 加权平均 ROE 同比：由 34.19% 提升至 36.02%，提高 1.83 个百分点。
+
+口径说明：
+- 「营业总收入」为利润表口径；「加权平均净资产收益率」为年报「主要会计数据和财务指标」披露的加权平均 ROE，分母按时间加权，与摊薄 ROE 不是同一口径，跨年比较请保持一致。
+- 本快照仅含年报数据（报告期 12-31），不含季度数据；同比增速由上述两年营业总收入计算得出。
+
+需要我进一步比较白酒组其他公司的营收增速或 ROE 水平吗？
+══ 结束：completed｜累计 输入 12427（缓存命中 8320）输出 978
+成本约 0.0082 CNY

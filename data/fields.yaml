@@ -1,0 +1,163 @@
+# 字段字典
+# 查询白名单的唯一来源：受约束查询里的表名、列名只能取自本文件（docs/architecture.md §6.2）。
+# verification：verified = 已核验；cross_checked = 已与第二来源逐项核对；unverified = 口径未核验。
+# 未列入本文件的列（daily_prices.volume / amount）不对模型开放：单位未核验，题型也不需要。
+version: 1
+snapshot_manifest: data/manifest.json
+
+dimensions:
+  code: {table: stocks, column: code, label: 股票代码}
+  name: {table: stocks, column: name, label: 股票简称}
+  industry:
+    table: stocks
+    column: industry
+    label: 行业分组
+    values: [白酒, 银行, 电池产业链, 半导体, 化学制药]
+  sw_l2: {table: stocks, column: sw_l2, label: 申万二级行业}
+  sw_l3: {table: stocks, column: sw_l3, label: 申万三级行业}
+
+metrics:
+  revenue:
+    label: 营业总收入
+    table: financials
+    column: revenue
+    unit: yuan
+    period: annual
+    source: stock_financial_abstract / 营业总收入
+    verification: cross_checked  # 东方财富 TOTALOPERATEREVE，350 条全部一致
+
+  net_profit_parent:
+    label: 归母净利润
+    table: financials
+    column: net_profit_parent
+    unit: yuan
+    period: annual
+    definition: 归属于母公司股东的净利润
+    source: stock_financial_abstract / 归母净利润
+    verification: cross_checked  # 东方财富 PARENTNETPROFIT，350 条全部一致
+
+  eps_basic:
+    label: 基本每股收益
+    table: financials
+    column: eps_basic
+    unit: yuan_per_share
+    period: annual
+    source: stock_financial_abstract / 基本每股收益
+    verification: cross_checked  # 东方财富 EPSJB，350 条全部一致
+
+  gross_margin:
+    label: 毛利率
+    table: financials
+    column: gross_margin
+    unit: percent  # 存百分数，53.1 表示 53.1%
+    period: annual
+    definition: (营业总收入 - 营业成本) / 营业总收入
+    not_applicable_industries: [银行]
+    note: 数据源对银行也给出数值（按营业总收入与营业成本机械计算），没有意义，查询层必须返回不适用
+    source: stock_financial_abstract / 毛利率
+    verification: unverified
+
+  net_margin:
+    label: 销售净利率
+    table: financials
+    column: net_margin
+    unit: percent
+    period: annual
+    note: 分子是否包含少数股东损益未核验
+    source: stock_financial_abstract / 销售净利率
+    verification: unverified
+
+  roe_weighted:
+    label: 加权平均净资产收益率
+    table: financials
+    column: roe_weighted
+    unit: percent
+    period: annual
+    note: >-
+      2026-09-18 对照年报原件核验 5 条（招商银行 2025、2024，迎驾贡酒 2022、2020，
+      先导智能 2023），全部等于当年年报「加权平均净资产收益率」。取值为当年年报首次披露数：
+      后续年报可能调整比较期数值（如迎驾贡酒 2020 年在 2022 年报中列为 19.41，当年年报为 19.28），
+      东方财富采用的是调整后的数，这是两个来源部分不一致的原因之一
+    source: stock_financial_abstract / 净资产收益率(ROE)
+    verification: verified
+
+  roe_diluted:
+    label: 摊薄净资产收益率
+    table: financials
+    column: roe_diluted
+    unit: percent
+    period: annual
+    definition: 归母净利润 / 期末归母净资产（摊薄口径的通行定义，数据源算法未核验）
+    source: stock_financial_abstract / 摊薄净资产收益率
+    verification: unverified
+
+  debt_to_asset:
+    label: 资产负债率
+    table: financials
+    column: debt_to_asset
+    unit: percent
+    period: annual
+    definition: 总负债 / 总资产
+    source: stock_financial_abstract / 资产负债率
+    verification: unverified
+
+  operating_cash_flow:
+    label: 经营活动现金流量净额
+    table: financials
+    column: operating_cash_flow
+    unit: yuan
+    period: annual
+    source: stock_financial_abstract / 经营现金流量净额
+    verification: unverified
+
+  close:
+    label: 收盘价（不复权）
+    table: valuations
+    column: close
+    unit: yuan
+    period: daily
+    source: stock_value_em / 当日收盘价
+    verification: unverified
+
+  close_hfq:
+    label: 收盘价（后复权）
+    table: daily_prices
+    column: close_hfq
+    unit: yuan
+    period: daily
+    note: 复权算法随数据源不同，与腾讯同类数据之比在 1.22—1.31 间变化；只可在本快照内部比较，不可与其他来源混用
+    source: stock_zh_a_daily adjust=hfq
+    verification: unverified
+
+  pe_ttm:
+    label: 市盈率（TTM）
+    table: valuations
+    column: pe_ttm
+    unit: ratio
+    period: daily
+    note: 亏损时为负值；计算历史分位时的处理方式见口径手册 valuation_percentile
+    source: stock_value_em / PE(TTM)
+    verification: unverified
+
+  pb:
+    label: 市净率
+    table: valuations
+    column: pb
+    unit: ratio
+    period: daily
+    note: >-
+      2026-09-19 核验口径（T3.5）：PB = 收盘价 ÷ 交易日所属最近报告期末的每股净资产，
+      不论该报告当时是否已公布，因此含前视。例如 2025-12-31 用 2025 年报净资产（2026 年 4 月公布），
+      2025-06-30 用 8 月公布的中报净资产。茅台 2025 年 9 个日期、今世缘与工商银行截止日逐一反推，
+      全部吻合。计算历史分位时的说明见口径手册 valuation_percentile
+    source: stock_value_em / 市净率
+    verification: verified
+
+  total_mv:
+    label: 总市值
+    table: valuations
+    column: total_mv
+    unit: yuan
+    period: daily
+    source: stock_value_em / 总市值
+    verification: unverified

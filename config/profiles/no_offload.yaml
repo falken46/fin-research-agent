@@ -1,0 +1,13 @@
+# 实验二对照组（docs/architecture.md §7）：与 constrained 相同，只关闭大结果外置
+name: no_offload
+policy: config/policy.yaml
+database: data/snapshot/fin_eval.duckdb
+offload: false
+tools:
+  data: [list_stocks, query_financials, query_prices, query_valuation]
+  common: [todo_write, todo_update, load_skill, spawn_subagent, read_artifact, run_python, export_report]
+budget:
+  max_turns: 15
+  max_tool_calls: 30
+  max_session_tokens: 200000
+  context_budget_tokens: 32000  # 单次请求估算超过 70% 时压缩历史

@@ -1,0 +1,14 @@
+# 默认 profile（docs/architecture.md §7）
+# 三个 profile 的 common 工具必须一致，保证对照实验只差一个变量（tests/test_contracts.py 守护）
+name: constrained
+policy: config/policy.yaml
+database: data/snapshot/fin.duckdb  # 评测时由 eval/run.py 覆盖为评测库
+offload: true
+tools:
+  data: [list_stocks, query_financials, query_prices, query_valuation]
+  common: [todo_write, todo_update, load_skill, spawn_subagent, read_artifact, run_python, export_report]
+budget:
+  max_turns: 15
+  max_tool_calls: 30
+  max_session_tokens: 200000
+  context_budget_tokens: 32000  # 单次请求估算超过 70% 时压缩历史
