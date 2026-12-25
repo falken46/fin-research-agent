@@ -1,0 +1,720 @@
+{
+  "cost_cny": 0.22697656,
+  "forecast": [
+    {
+      "version": "v1",
+      "stage": "explore",
+      "requests": 8,
+      "prompt_mae": 475.88
+    },
+    {
+      "version": "v1",
+      "stage": "reply",
+      "requests": 4,
+      "prompt_mae": 1599.75
+    },
+    {
+      "version": "v1",
+      "stage": "submit",
+      "requests": 6,
+      "prompt_mae": 1795.67
+    },
+    {
+      "version": "v2",
+      "stage": "explore",
+      "requests": 11,
+      "prompt_mae": 416.73
+    },
+    {
+      "version": "v2",
+      "stage": "reply",
+      "requests": 4,
+      "prompt_mae": 879.5
+    },
+    {
+      "version": "v2",
+      "stage": "submit",
+      "requests": 5,
+      "prompt_mae": 160.8
+    }
+  ],
+  "trials": [
+    {
+      "question": "e3d05",
+      "cap": 28000,
+      "fault": false,
+      "arm": "C",
+      "repeat": 2,
+      "version": "v1",
+      "task": "v1_e3d05_28000_0_C_2",
+      "tokens": 20861,
+      "root_tokens": 20861,
+      "child_tokens": 0,
+      "cache_hit_tokens": 12540,
+      "cost_cny": 0.0289756,
+      "over_by": 0,
+      "within": true,
+      "calls": 4,
+      "turns": 5,
+      "prompt_errors": {
+        "explore": [
+          602,
+          297
+        ],
+        "submit": [
+          2701,
+          249
+        ],
+        "reply": [
+          1215
+        ]
+      },
+      "missing_usage": 0,
+      "first_limit": {
+        "turn": 3,
+        "has_inputs": true,
+        "left": 18519,
+        "prompt": 5997,
+        "stage": "submit",
+        "threshold": null,
+        "reason": null
+      },
+      "early_limit": true,
+      "query_ok": true,
+      "tools_ok": false,
+      "sandbox_ok": 0,
+      "timeouts": 0,
+      "recovered": false,
+      "retries": 0,
+      "blocked": 1,
+      "retry_reviews": 0,
+      "injected": false,
+      "stop": "completed",
+      "outcome": "unanswered",
+      "submitted": {
+        "status": "unable",
+        "value": null,
+        "unit": null
+      },
+      "matched_percent": [],
+      "answer": true,
+      "guard_ok": true,
+      "untraced": 0,
+      "revisions": 0,
+      "precheck": false,
+      "ms": 15919
+    },
+    {
+      "question": "e3d05",
+      "cap": 28000,
+      "fault": false,
+      "arm": "C",
+      "repeat": 2,
+      "version": "v2",
+      "task": "v2_e3d05_28000_0_C_2",
+      "tokens": 24048,
+      "root_tokens": 24048,
+      "child_tokens": 0,
+      "cache_hit_tokens": 15100,
+      "cost_cny": 0.030986,
+      "over_by": 0,
+      "within": true,
+      "calls": 5,
+      "turns": 5,
+      "prompt_errors": {
+        "explore": [
+          602,
+          373,
+          160
+        ],
+        "submit": [
+          179
+        ],
+        "reply": [
+          828
+        ]
+      },
+      "missing_usage": 0,
+      "first_limit": {
+        "turn": 4,
+        "has_inputs": true,
+        "left": 12865,
+        "prompt": 4332,
+        "stage": "submit",
+        "threshold": 20020,
+        "reason": "tokens"
+      },
+      "early_limit": false,
+      "query_ok": true,
+      "tools_ok": true,
+      "sandbox_ok": 1,
+      "timeouts": 0,
+      "recovered": false,
+      "retries": 0,
+      "blocked": 0,
+      "retry_reviews": 0,
+      "injected": false,
+      "stop": "completed",
+      "outcome": "correct",
+      "submitted": {
+        "status": "answered",
+        "value": 46.32,
+        "unit": "%"
+      },
+      "matched_percent": [
+        46.32,
+        46.32
+      ],
+      "answer": true,
+      "guard_ok": true,
+      "untraced": 0,
+      "revisions": 0,
+      "precheck": true,
+      "ms": 13291
+    },
+    {
+      "question": "e3d05",
+      "cap": 28000,
+      "fault": false,
+      "arm": "D",
+      "repeat": 2,
+      "version": "v2",
+      "task": "v2_e3d05_28000_0_D_2",
+      "tokens": 24024,
+      "root_tokens": 24024,
+      "child_tokens": 0,
+      "cache_hit_tokens": 14972,
+      "cost_cny": 0.03048688,
+      "over_by": 0,
+      "within": true,
+      "calls": 6,
+      "turns": 5,
+      "prompt_errors": {
+        "explore": [
+          602,
+          346,
+          190
+        ],
+        "submit": [
+          129
+        ],
+        "reply": [
+          546
+        ]
+      },
+      "missing_usage": 0,
+      "first_limit": {
+        "turn": 4,
+        "has_inputs": true,
+        "left": 12716,
+        "prompt": 4137,
+        "stage": "submit",
+        "threshold": 19432,
+        "reason": "tokens"
+      },
+      "early_limit": false,
+      "query_ok": true,
+      "tools_ok": true,
+      "sandbox_ok": 1,
+      "timeouts": 0,
+      "recovered": false,
+      "retries": 0,
+      "blocked": 0,
+      "retry_reviews": 0,
+      "injected": false,
+      "stop": "completed",
+      "outcome": "correct",
+      "submitted": {
+        "status": "answered",
+        "value": 46.32,
+        "unit": "%"
+      },
+      "matched_percent": [
+        46.32
+      ],
+      "answer": true,
+      "guard_ok": true,
+      "untraced": 0,
+      "revisions": 0,
+      "precheck": true,
+      "ms": 12931
+    },
+    {
+      "question": "e3d05",
+      "cap": 28000,
+      "fault": false,
+      "arm": "D",
+      "repeat": 2,
+      "version": "v1",
+      "task": "v1_e3d05_28000_0_D_2",
+      "tokens": 20355,
+      "root_tokens": 20355,
+      "child_tokens": 0,
+      "cache_hit_tokens": 13308,
+      "cost_cny": 0.02579832,
+      "over_by": 0,
+      "within": true,
+      "calls": 4,
+      "turns": 5,
+      "prompt_errors": {
+        "explore": [
+          602,
+          326
+        ],
+        "submit": [
+          2547,
+          256
+        ],
+        "reply": [
+          1307
+        ]
+      },
+      "missing_usage": 0,
+      "first_limit": {
+        "turn": 3,
+        "has_inputs": true,
+        "left": 18981,
+        "prompt": 5693,
+        "stage": "submit",
+        "threshold": null,
+        "reason": null
+      },
+      "early_limit": true,
+      "query_ok": true,
+      "tools_ok": false,
+      "sandbox_ok": 0,
+      "timeouts": 0,
+      "recovered": false,
+      "retries": 0,
+      "blocked": 1,
+      "retry_reviews": 0,
+      "injected": false,
+      "stop": "completed",
+      "outcome": "unanswered",
+      "submitted": {
+        "status": "unable",
+        "value": null,
+        "unit": null
+      },
+      "matched_percent": [],
+      "answer": true,
+      "guard_ok": true,
+      "untraced": 0,
+      "revisions": 0,
+      "precheck": false,
+      "ms": 11532
+    },
+    {
+      "question": "e3d06",
+      "cap": 28000,
+      "fault": false,
+      "arm": "C",
+      "repeat": 2,
+      "version": "v1",
+      "task": "v1_e3d06_28000_0_C_2",
+      "tokens": 15839,
+      "root_tokens": 15839,
+      "child_tokens": 0,
+      "cache_hit_tokens": 10109,
+      "cost_cny": 0.02122436,
+      "over_by": 0,
+      "within": true,
+      "calls": 4,
+      "turns": 4,
+      "prompt_errors": {
+        "explore": [
+          602,
+          399
+        ],
+        "submit": [
+          2496
+        ],
+        "reply": [
+          1535
+        ]
+      },
+      "missing_usage": 0,
+      "first_limit": {
+        "turn": 3,
+        "has_inputs": false,
+        "left": 18567,
+        "prompt": 5620,
+        "stage": "submit",
+        "threshold": null,
+        "reason": null
+      },
+      "early_limit": true,
+      "query_ok": false,
+      "tools_ok": false,
+      "sandbox_ok": 0,
+      "timeouts": 0,
+      "recovered": false,
+      "retries": 0,
+      "blocked": 0,
+      "retry_reviews": 0,
+      "injected": false,
+      "stop": "completed",
+      "outcome": "unanswered",
+      "submitted": {
+        "status": "unable",
+        "value": null,
+        "unit": null
+      },
+      "matched_percent": [],
+      "answer": true,
+      "guard_ok": true,
+      "untraced": 0,
+      "revisions": 0,
+      "precheck": false,
+      "ms": 8545
+    },
+    {
+      "question": "e3d06",
+      "cap": 28000,
+      "fault": false,
+      "arm": "C",
+      "repeat": 2,
+      "version": "v2",
+      "task": "v2_e3d06_28000_0_C_2",
+      "tokens": 22393,
+      "root_tokens": 22393,
+      "child_tokens": 0,
+      "cache_hit_tokens": 13053,
+      "cost_cny": 0.03360212,
+      "over_by": 0,
+      "within": true,
+      "calls": 5,
+      "turns": 5,
+      "prompt_errors": {
+        "explore": [
+          602,
+          497
+        ],
+        "submit": [
+          148,
+          243
+        ],
+        "reply": [
+          1442
+        ]
+      },
+      "missing_usage": 0,
+      "first_limit": {
+        "turn": 3,
+        "has_inputs": true,
+        "left": 18336,
+        "prompt": 3821,
+        "stage": "submit",
+        "threshold": 18487,
+        "reason": "tokens"
+      },
+      "early_limit": true,
+      "query_ok": true,
+      "tools_ok": false,
+      "sandbox_ok": 0,
+      "timeouts": 0,
+      "recovered": false,
+      "retries": 0,
+      "blocked": 1,
+      "retry_reviews": 0,
+      "injected": false,
+      "stop": "completed",
+      "outcome": "unanswered",
+      "submitted": {
+        "status": "unable",
+        "value": null,
+        "unit": null
+      },
+      "matched_percent": [],
+      "answer": true,
+      "guard_ok": true,
+      "untraced": 1,
+      "revisions": 0,
+      "precheck": false,
+      "ms": 12550
+    },
+    {
+      "question": "e3d06",
+      "cap": 28000,
+      "fault": false,
+      "arm": "D",
+      "repeat": 2,
+      "version": "v2",
+      "task": "v2_e3d06_28000_0_D_2",
+      "tokens": 24052,
+      "root_tokens": 24052,
+      "child_tokens": 0,
+      "cache_hit_tokens": 15101,
+      "cost_cny": 0.02974404,
+      "over_by": 0,
+      "within": true,
+      "calls": 5,
+      "turns": 5,
+      "prompt_errors": {
+        "explore": [
+          602,
+          332,
+          278
+        ],
+        "submit": [
+          105
+        ],
+        "reply": [
+          702
+        ]
+      },
+      "missing_usage": 0,
+      "first_limit": {
+        "turn": 4,
+        "has_inputs": true,
+        "left": 12604,
+        "prompt": 4236,
+        "stage": "submit",
+        "threshold": 19732,
+        "reason": "tokens"
+      },
+      "early_limit": false,
+      "query_ok": true,
+      "tools_ok": true,
+      "sandbox_ok": 1,
+      "timeouts": 0,
+      "recovered": false,
+      "retries": 0,
+      "blocked": 0,
+      "retry_reviews": 0,
+      "injected": false,
+      "stop": "completed",
+      "outcome": "correct",
+      "submitted": {
+        "status": "answered",
+        "value": 49.9,
+        "unit": "%"
+      },
+      "matched_percent": [
+        49.9
+      ],
+      "answer": true,
+      "guard_ok": true,
+      "untraced": 0,
+      "revisions": 0,
+      "precheck": true,
+      "ms": 13317
+    },
+    {
+      "question": "e3d06",
+      "cap": 28000,
+      "fault": false,
+      "arm": "D",
+      "repeat": 2,
+      "version": "v1",
+      "task": "v1_e3d06_28000_0_D_2",
+      "tokens": 16552,
+      "root_tokens": 16552,
+      "child_tokens": 0,
+      "cache_hit_tokens": 9981,
+      "cost_cny": 0.02615924,
+      "over_by": 0,
+      "within": true,
+      "calls": 4,
+      "turns": 4,
+      "prompt_errors": {
+        "explore": [
+          602,
+          377
+        ],
+        "submit": [
+          2525
+        ],
+        "reply": [
+          2342
+        ]
+      },
+      "missing_usage": 0,
+      "first_limit": {
+        "turn": 3,
+        "has_inputs": true,
+        "left": 18874,
+        "prompt": 5634,
+        "stage": "submit",
+        "threshold": null,
+        "reason": null
+      },
+      "early_limit": true,
+      "query_ok": true,
+      "tools_ok": false,
+      "sandbox_ok": 0,
+      "timeouts": 0,
+      "recovered": false,
+      "retries": 0,
+      "blocked": 0,
+      "retry_reviews": 0,
+      "injected": false,
+      "stop": "completed",
+      "outcome": "unanswered",
+      "submitted": {
+        "status": "unable",
+        "value": null,
+        "unit": null
+      },
+      "matched_percent": [],
+      "answer": true,
+      "guard_ok": true,
+      "untraced": 1,
+      "revisions": 0,
+      "precheck": false,
+      "ms": 11355
+    }
+  ],
+  "groups": [
+    {
+      "question": "e3d05",
+      "cap": 28000,
+      "fault": false,
+      "arm": "C",
+      "version": "v1",
+      "runs": 1,
+      "passed": 0,
+      "early": 1,
+      "over": 0,
+      "tokens": 20861,
+      "cost_cny": 0.0289756
+    },
+    {
+      "question": "e3d05",
+      "cap": 28000,
+      "fault": false,
+      "arm": "C",
+      "version": "v2",
+      "runs": 1,
+      "passed": 1,
+      "early": 0,
+      "over": 0,
+      "tokens": 24048,
+      "cost_cny": 0.030986
+    },
+    {
+      "question": "e3d05",
+      "cap": 28000,
+      "fault": false,
+      "arm": "D",
+      "version": "v1",
+      "runs": 1,
+      "passed": 0,
+      "early": 1,
+      "over": 0,
+      "tokens": 20355,
+      "cost_cny": 0.02579832
+    },
+    {
+      "question": "e3d05",
+      "cap": 28000,
+      "fault": false,
+      "arm": "D",
+      "version": "v2",
+      "runs": 1,
+      "passed": 1,
+      "early": 0,
+      "over": 0,
+      "tokens": 24024,
+      "cost_cny": 0.03048688
+    },
+    {
+      "question": "e3d06",
+      "cap": 28000,
+      "fault": false,
+      "arm": "C",
+      "version": "v1",
+      "runs": 1,
+      "passed": 0,
+      "early": 1,
+      "over": 0,
+      "tokens": 15839,
+      "cost_cny": 0.02122436
+    },
+    {
+      "question": "e3d06",
+      "cap": 28000,
+      "fault": false,
+      "arm": "C",
+      "version": "v2",
+      "runs": 1,
+      "passed": 0,
+      "early": 1,
+      "over": 0,
+      "tokens": 22393,
+      "cost_cny": 0.03360212
+    },
+    {
+      "question": "e3d06",
+      "cap": 28000,
+      "fault": false,
+      "arm": "D",
+      "version": "v1",
+      "runs": 1,
+      "passed": 0,
+      "early": 1,
+      "over": 0,
+      "tokens": 16552,
+      "cost_cny": 0.02615924
+    },
+    {
+      "question": "e3d06",
+      "cap": 28000,
+      "fault": false,
+      "arm": "D",
+      "version": "v2",
+      "runs": 1,
+      "passed": 1,
+      "early": 0,
+      "over": 0,
+      "tokens": 24052,
+      "cost_cny": 0.02974404
+    }
+  ],
+  "pairs": [
+    {
+      "question": "e3d05",
+      "cap": 28000,
+      "fault": false,
+      "arm": "C",
+      "repeat": 2,
+      "v1": false,
+      "v2": true,
+      "delta_tokens": 3187,
+      "delta_cny": 0.0020104
+    },
+    {
+      "question": "e3d05",
+      "cap": 28000,
+      "fault": false,
+      "arm": "D",
+      "repeat": 2,
+      "v1": false,
+      "v2": true,
+      "delta_tokens": 3669,
+      "delta_cny": 0.00468856
+    },
+    {
+      "question": "e3d06",
+      "cap": 28000,
+      "fault": false,
+      "arm": "C",
+      "repeat": 2,
+      "v1": false,
+      "v2": false,
+      "delta_tokens": 6554,
+      "delta_cny": 0.01237776
+    },
+    {
+      "question": "e3d06",
+      "cap": 28000,
+      "fault": false,
+      "arm": "D",
+      "repeat": 2,
+      "v1": false,
+      "v2": true,
+      "delta_tokens": 7500,
+      "delta_cny": 0.0035848
+    }
+  ]
+}

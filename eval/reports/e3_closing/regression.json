@@ -1,0 +1,29 @@
+{
+  "trials": 24,
+  "answers": 19,
+  "missing": [
+    "batch_e3d05_21000_1_D_1",
+    "v2_e3d06_21000_0_C_1",
+    "v2_e3d06_21000_0_D_1",
+    "batch_e3d06_21000_1_D_1",
+    "v2_e3d05_28000_0_C_1"
+  ],
+  "flagged": {
+    "v2_e3d06_28000_0_D_1": [
+      "empty_or_protocol"
+    ],
+    "batch_e3d06_21000_0_C_1": [
+      "mixed_comparisons"
+    ],
+    "batch_e3d05_28000_0_D_1": [
+      "unverified_equality"
+    ],
+    "batch_e3d05_28000_1_D_1": [
+      "empty_or_protocol"
+    ]
+  },
+  "known_matched": 4,
+  "other_flags": [],
+  "correct_submissions": 18,
+  "verified_submissions": 18
+}

@@ -1,0 +1,871 @@
+{
+  "physical_cost": 0.26772032,
+  "summary": [
+    {
+      "cap": 21000,
+      "mode": "full",
+      "planned": 4,
+      "forked": 4,
+      "passed": 4,
+      "consistent": 4,
+      "flagged": 0,
+      "revisions": 0,
+      "rewrite_requests": 0,
+      "over": 0,
+      "input": 14499,
+      "output": 218,
+      "closing_tokens": 14717,
+      "closing_cost": 0.0257244,
+      "closing_p95_ms": 1010.64,
+      "total_p95_ms": 21023.505,
+      "total_cost": 0.11681
+    },
+    {
+      "cap": 21000,
+      "mode": "compact",
+      "planned": 4,
+      "forked": 4,
+      "passed": 3,
+      "consistent": 3,
+      "flagged": 0,
+      "revisions": 1,
+      "rewrite_requests": 1,
+      "over": 0,
+      "input": 4304,
+      "output": 714,
+      "closing_tokens": 5018,
+      "closing_cost": 0.00829888,
+      "closing_p95_ms": 2220.64,
+      "total_p95_ms": 21131.505,
+      "total_cost": 0.09938448
+    },
+    {
+      "cap": 28000,
+      "mode": "full",
+      "planned": 4,
+      "forked": 4,
+      "passed": 2,
+      "consistent": 2,
+      "flagged": 0,
+      "revisions": 2,
+      "rewrite_requests": 1,
+      "over": 0,
+      "input": 19085,
+      "output": 385,
+      "closing_tokens": 19470,
+      "closing_cost": 0.03046216,
+      "closing_p95_ms": 2360.607,
+      "total_p95_ms": 29090.451,
+      "total_cost": 0.13538016
+    },
+    {
+      "cap": 28000,
+      "mode": "compact",
+      "planned": 4,
+      "forked": 4,
+      "passed": 4,
+      "consistent": 4,
+      "flagged": 0,
+      "revisions": 0,
+      "rewrite_requests": 0,
+      "over": 0,
+      "input": 3407,
+      "output": 648,
+      "closing_tokens": 4055,
+      "closing_cost": 0.00723128,
+      "closing_p95_ms": 2018.812,
+      "total_p95_ms": 28821.451,
+      "total_cost": 0.11214928
+    }
+  ],
+  "paired": [
+    {
+      "cap": 21000,
+      "delivery_delta": -0.25,
+      "by_question": {
+        "e3d05": -0.5,
+        "e3d06": 0
+      },
+      "bootstrap_95": [
+        -0.5,
+        0
+      ],
+      "pair_changes": [
+        0,
+        3,
+        1
+      ],
+      "pairs_saving_tokens": 4,
+      "tokens_saved": 9699
+    },
+    {
+      "cap": 28000,
+      "delivery_delta": 0.5,
+      "by_question": {
+        "e3d06": 0.5,
+        "e3d05": 0.5
+      },
+      "bootstrap_95": [
+        0.5,
+        0.5
+      ],
+      "pair_changes": [
+        2,
+        2,
+        0
+      ],
+      "pairs_saving_tokens": 4,
+      "tokens_saved": 15415
+    }
+  ],
+  "trials": [
+    {
+      "cap": 21000,
+      "key": "e3d05_21000_C_1",
+      "order": [
+        "full",
+        "compact"
+      ],
+      "question": "e3d05",
+      "repeat": 1,
+      "prefix": {
+        "tokens": 12260,
+        "input": 10607,
+        "output": 1653,
+        "cached": 5760,
+        "cost": 0.0231484,
+        "requests": 3,
+        "models": [
+          [
+            "deepseek-flash",
+            "73542ed2c8053d571c85d712aa4ac397"
+          ]
+        ]
+      },
+      "verified": true,
+      "outcome": "correct",
+      "reason": null,
+      "prefix_ms": 15275,
+      "verify_ms": 13.204,
+      "physical_cost": 0.03201808,
+      "branches": {
+        "full": {
+          "tokens": 3832,
+          "input": 3782,
+          "output": 50,
+          "cached": 640,
+          "cost": 0.0067096000000000005,
+          "requests": 1,
+          "models": [
+            [
+              "deepseek-flash",
+              "73542ed2c8053d571c85d712aa4ac397"
+            ]
+          ],
+          "stop": "completed",
+          "initial_balance": 8740,
+          "total": 16092,
+          "within": true,
+          "passed": true,
+          "consistent": true,
+          "flags": 0,
+          "guard": true,
+          "issues": [
+            []
+          ],
+          "revisions": 0,
+          "rewrite_requests": 0,
+          "build_ms": 3.81,
+          "closing_ms": 528.204,
+          "total_ms": 15803.204
+        },
+        "compact": {
+          "tokens": 1864,
+          "input": 1749,
+          "output": 115,
+          "cached": 1152,
+          "cost": 0.00216008,
+          "requests": 2,
+          "models": [
+            [
+              "deepseek-flash",
+              "73542ed2c8053d571c85d712aa4ac397"
+            ]
+          ],
+          "stop": "output_blocked",
+          "initial_balance": 8740,
+          "total": 14124,
+          "within": true,
+          "passed": false,
+          "consistent": false,
+          "flags": null,
+          "guard": false,
+          "issues": [
+            [
+              "counts"
+            ],
+            [
+              "counts"
+            ]
+          ],
+          "revisions": 1,
+          "rewrite_requests": 1,
+          "build_ms": 3.176,
+          "closing_ms": 1199.204,
+          "total_ms": 16474.203999999998
+        }
+      }
+    },
+    {
+      "cap": 28000,
+      "key": "e3d06_28000_C_1",
+      "order": [
+        "compact",
+        "full"
+      ],
+      "question": "e3d06",
+      "repeat": 1,
+      "prefix": {
+        "tokens": 19685,
+        "input": 17759,
+        "output": 1926,
+        "cached": 10112,
+        "cost": 0.03110648,
+        "requests": 4,
+        "models": [
+          [
+            "deepseek-flash",
+            "73542ed2c8053d571c85d712aa4ac397"
+          ]
+        ]
+      },
+      "verified": true,
+      "outcome": "correct",
+      "reason": null,
+      "prefix_ms": 13265,
+      "verify_ms": 13.812,
+      "physical_cost": 0.04286656,
+      "branches": {
+        "compact": {
+          "tokens": 1284,
+          "input": 853,
+          "output": 431,
+          "cached": 512,
+          "cost": 0.00415048,
+          "requests": 1,
+          "models": [
+            [
+              "deepseek-flash",
+              "73542ed2c8053d571c85d712aa4ac397"
+            ]
+          ],
+          "stop": "completed",
+          "initial_balance": 8315,
+          "total": 20969,
+          "within": true,
+          "passed": true,
+          "consistent": true,
+          "flags": 0,
+          "guard": true,
+          "issues": [
+            []
+          ],
+          "revisions": 0,
+          "rewrite_requests": 0,
+          "build_ms": 9.786,
+          "closing_ms": 2018.812,
+          "total_ms": 15283.812
+        },
+        "full": {
+          "tokens": 4267,
+          "input": 4212,
+          "output": 55,
+          "cached": 640,
+          "cost": 0.0076096,
+          "requests": 1,
+          "models": [
+            [
+              "deepseek-flash",
+              "73542ed2c8053d571c85d712aa4ac397"
+            ]
+          ],
+          "stop": "completed",
+          "initial_balance": 8315,
+          "total": 23952,
+          "within": true,
+          "passed": true,
+          "consistent": true,
+          "flags": 0,
+          "guard": true,
+          "issues": [
+            []
+          ],
+          "revisions": 0,
+          "rewrite_requests": 0,
+          "build_ms": 11.034,
+          "closing_ms": 935.812,
+          "total_ms": 14200.812
+        }
+      }
+    },
+    {
+      "cap": 21000,
+      "key": "e3d06_21000_C_1",
+      "order": [
+        "full",
+        "compact"
+      ],
+      "question": "e3d06",
+      "repeat": 1,
+      "prefix": {
+        "tokens": 12897,
+        "input": 10948,
+        "output": 1949,
+        "cached": 5760,
+        "cost": 0.026198399999999997,
+        "requests": 3,
+        "models": [
+          [
+            "deepseek-flash",
+            "73542ed2c8053d571c85d712aa4ac397"
+          ]
+        ]
+      },
+      "verified": true,
+      "outcome": "correct",
+      "reason": null,
+      "prefix_ms": 20239,
+      "verify_ms": 12.505,
+      "physical_cost": 0.0344936,
+      "branches": {
+        "full": {
+          "tokens": 3842,
+          "input": 3771,
+          "output": 71,
+          "cached": 640,
+          "cost": 0.006855600000000001,
+          "requests": 1,
+          "models": [
+            [
+              "deepseek-flash",
+              "73542ed2c8053d571c85d712aa4ac397"
+            ]
+          ],
+          "stop": "completed",
+          "initial_balance": 8103,
+          "total": 16739,
+          "within": true,
+          "passed": true,
+          "consistent": true,
+          "flags": 0,
+          "guard": true,
+          "issues": [
+            []
+          ],
+          "revisions": 0,
+          "rewrite_requests": 0,
+          "build_ms": 4.968,
+          "closing_ms": 784.505,
+          "total_ms": 21023.505
+        },
+        "compact": {
+          "tokens": 975,
+          "input": 851,
+          "output": 124,
+          "cached": 640,
+          "cost": 0.0014395999999999999,
+          "requests": 1,
+          "models": [
+            [
+              "deepseek-flash",
+              "73542ed2c8053d571c85d712aa4ac397"
+            ]
+          ],
+          "stop": "completed",
+          "initial_balance": 8103,
+          "total": 13872,
+          "within": true,
+          "passed": true,
+          "consistent": true,
+          "flags": 0,
+          "guard": true,
+          "issues": [
+            []
+          ],
+          "revisions": 0,
+          "rewrite_requests": 0,
+          "build_ms": 5.854,
+          "closing_ms": 892.505,
+          "total_ms": 21131.505
+        }
+      }
+    },
+    {
+      "cap": 28000,
+      "key": "e3d05_28000_C_1",
+      "order": [
+        "compact",
+        "full"
+      ],
+      "question": "e3d05",
+      "repeat": 1,
+      "prefix": {
+        "tokens": 13288,
+        "input": 12146,
+        "output": 1142,
+        "cached": 8704,
+        "cost": 0.01636816,
+        "requests": 3,
+        "models": [
+          [
+            "deepseek-flash",
+            "73542ed2c8053d571c85d712aa4ac397"
+          ]
+        ]
+      },
+      "verified": true,
+      "outcome": "correct",
+      "reason": null,
+      "prefix_ms": 21351,
+      "verify_ms": 24.607,
+      "physical_cost": 0.024487119999999998,
+      "branches": {
+        "compact": {
+          "tokens": 953,
+          "input": 850,
+          "output": 103,
+          "cached": 640,
+          "cost": 0.0012695999999999999,
+          "requests": 1,
+          "models": [
+            [
+              "deepseek-flash",
+              "73542ed2c8053d571c85d712aa4ac397"
+            ]
+          ],
+          "stop": "completed",
+          "initial_balance": 14712,
+          "total": 14241,
+          "within": true,
+          "passed": true,
+          "consistent": true,
+          "flags": 0,
+          "guard": true,
+          "issues": [
+            []
+          ],
+          "revisions": 0,
+          "rewrite_requests": 0,
+          "build_ms": 6.899,
+          "closing_ms": 630.607,
+          "total_ms": 21981.607
+        },
+        "full": {
+          "tokens": 6625,
+          "input": 6521,
+          "output": 104,
+          "cached": 3584,
+          "cost": 0.00684936,
+          "requests": 2,
+          "models": [
+            [
+              "deepseek-flash",
+              "73542ed2c8053d571c85d712aa4ac397"
+            ]
+          ],
+          "stop": "output_blocked",
+          "initial_balance": 14712,
+          "total": 19913,
+          "within": true,
+          "passed": false,
+          "consistent": false,
+          "flags": null,
+          "guard": false,
+          "issues": [
+            [
+              "counts"
+            ],
+            [
+              "counts"
+            ]
+          ],
+          "revisions": 1,
+          "rewrite_requests": 1,
+          "build_ms": 4.337,
+          "closing_ms": 2360.607,
+          "total_ms": 23711.607
+        }
+      }
+    },
+    {
+      "cap": 21000,
+      "key": "e3d05_21000_C_2",
+      "order": [
+        "compact",
+        "full"
+      ],
+      "question": "e3d05",
+      "repeat": 2,
+      "prefix": {
+        "tokens": 11802,
+        "input": 10302,
+        "output": 1500,
+        "cached": 5760,
+        "cost": 0.021314399999999997,
+        "requests": 3,
+        "models": [
+          [
+            "deepseek-flash",
+            "73542ed2c8053d571c85d712aa4ac397"
+          ]
+        ]
+      },
+      "verified": true,
+      "outcome": "correct",
+      "reason": null,
+      "prefix_ms": 17848,
+      "verify_ms": 52.64,
+      "physical_cost": 0.029551599999999997,
+      "branches": {
+        "compact": {
+          "tokens": 1088,
+          "input": 850,
+          "output": 238,
+          "cached": 640,
+          "cost": 0.0023496,
+          "requests": 1,
+          "models": [
+            [
+              "deepseek-flash",
+              "73542ed2c8053d571c85d712aa4ac397"
+            ]
+          ],
+          "stop": "completed",
+          "initial_balance": 9198,
+          "total": 12890,
+          "within": true,
+          "passed": true,
+          "consistent": true,
+          "flags": 0,
+          "guard": true,
+          "issues": [
+            []
+          ],
+          "revisions": 0,
+          "rewrite_requests": 0,
+          "build_ms": 5.503,
+          "closing_ms": 2220.64,
+          "total_ms": 20068.64
+        },
+        "full": {
+          "tokens": 3433,
+          "input": 3387,
+          "output": 46,
+          "cached": 640,
+          "cost": 0.005887600000000001,
+          "requests": 1,
+          "models": [
+            [
+              "deepseek-flash",
+              "73542ed2c8053d571c85d712aa4ac397"
+            ]
+          ],
+          "stop": "completed",
+          "initial_balance": 9198,
+          "total": 15235,
+          "within": true,
+          "passed": true,
+          "consistent": true,
+          "flags": 0,
+          "guard": true,
+          "issues": [
+            []
+          ],
+          "revisions": 0,
+          "rewrite_requests": 0,
+          "build_ms": 4.701,
+          "closing_ms": 1010.64,
+          "total_ms": 18858.64
+        }
+      }
+    },
+    {
+      "cap": 28000,
+      "key": "e3d06_28000_C_2",
+      "order": [
+        "full",
+        "compact"
+      ],
+      "question": "e3d06",
+      "repeat": 2,
+      "prefix": {
+        "tokens": 18403,
+        "input": 16624,
+        "output": 1779,
+        "cached": 9728,
+        "cost": 0.028413119999999997,
+        "requests": 4,
+        "models": [
+          [
+            "deepseek-flash",
+            "73542ed2c8053d571c85d712aa4ac397"
+          ]
+        ]
+      },
+      "verified": true,
+      "outcome": "correct",
+      "reason": null,
+      "prefix_ms": 21368,
+      "verify_ms": 14.106,
+      "physical_cost": 0.037324319999999994,
+      "branches": {
+        "full": {
+          "tokens": 4157,
+          "input": 3997,
+          "output": 160,
+          "cached": 640,
+          "cost": 0.0080196,
+          "requests": 1,
+          "models": [
+            [
+              "deepseek-flash",
+              "73542ed2c8053d571c85d712aa4ac397"
+            ]
+          ],
+          "stop": "budget_exceeded",
+          "initial_balance": 9597,
+          "total": 22560,
+          "within": true,
+          "passed": false,
+          "consistent": false,
+          "flags": null,
+          "guard": false,
+          "issues": [
+            [
+              "comparison"
+            ]
+          ],
+          "revisions": 1,
+          "rewrite_requests": 0,
+          "build_ms": 6.024,
+          "closing_ms": 1209.106,
+          "total_ms": 22577.106
+        },
+        "compact": {
+          "tokens": 908,
+          "input": 853,
+          "output": 55,
+          "cached": 640,
+          "cost": 0.0008916,
+          "requests": 1,
+          "models": [
+            [
+              "deepseek-flash",
+              "73542ed2c8053d571c85d712aa4ac397"
+            ]
+          ],
+          "stop": "completed",
+          "initial_balance": 9597,
+          "total": 19311,
+          "within": true,
+          "passed": true,
+          "consistent": true,
+          "flags": 0,
+          "guard": true,
+          "issues": [
+            []
+          ],
+          "revisions": 0,
+          "rewrite_requests": 0,
+          "build_ms": 4.685,
+          "closing_ms": 817.106,
+          "total_ms": 22185.106
+        }
+      }
+    },
+    {
+      "cap": 21000,
+      "key": "e3d06_21000_C_2",
+      "order": [
+        "compact",
+        "full"
+      ],
+      "question": "e3d06",
+      "repeat": 2,
+      "prefix": {
+        "tokens": 11528,
+        "input": 10085,
+        "output": 1443,
+        "cached": 5760,
+        "cost": 0.020424400000000002,
+        "requests": 3,
+        "models": [
+          [
+            "deepseek-flash",
+            "73542ed2c8053d571c85d712aa4ac397"
+          ]
+        ]
+      },
+      "verified": true,
+      "outcome": "correct",
+      "reason": null,
+      "prefix_ms": 13351,
+      "verify_ms": 31.107,
+      "physical_cost": 0.029045600000000005,
+      "branches": {
+        "compact": {
+          "tokens": 1091,
+          "input": 854,
+          "output": 237,
+          "cached": 640,
+          "cost": 0.0023496,
+          "requests": 1,
+          "models": [
+            [
+              "deepseek-flash",
+              "73542ed2c8053d571c85d712aa4ac397"
+            ]
+          ],
+          "stop": "completed",
+          "initial_balance": 9472,
+          "total": 12619,
+          "within": true,
+          "passed": true,
+          "consistent": true,
+          "flags": 0,
+          "guard": true,
+          "issues": [
+            []
+          ],
+          "revisions": 0,
+          "rewrite_requests": 0,
+          "build_ms": 24.324,
+          "closing_ms": 1491.107,
+          "total_ms": 14842.107
+        },
+        "full": {
+          "tokens": 3610,
+          "input": 3559,
+          "output": 51,
+          "cached": 640,
+          "cost": 0.0062716000000000004,
+          "requests": 1,
+          "models": [
+            [
+              "deepseek-flash",
+              "73542ed2c8053d571c85d712aa4ac397"
+            ]
+          ],
+          "stop": "completed",
+          "initial_balance": 9472,
+          "total": 15138,
+          "within": true,
+          "passed": true,
+          "consistent": true,
+          "flags": 0,
+          "guard": true,
+          "issues": [
+            []
+          ],
+          "revisions": 0,
+          "rewrite_requests": 0,
+          "build_ms": 5.636,
+          "closing_ms": 714.107,
+          "total_ms": 14065.107
+        }
+      }
+    },
+    {
+      "cap": 28000,
+      "key": "e3d05_28000_C_2",
+      "order": [
+        "full",
+        "compact"
+      ],
+      "question": "e3d05",
+      "repeat": 2,
+      "prefix": {
+        "tokens": 19044,
+        "input": 17334,
+        "output": 1710,
+        "cached": 9856,
+        "cost": 0.02903024,
+        "requests": 4,
+        "models": [
+          [
+            "deepseek-flash",
+            "73542ed2c8053d571c85d712aa4ac397"
+          ]
+        ]
+      },
+      "verified": true,
+      "outcome": "correct",
+      "reason": null,
+      "prefix_ms": 28064,
+      "verify_ms": 14.451,
+      "physical_cost": 0.03793344,
+      "branches": {
+        "full": {
+          "tokens": 4421,
+          "input": 4355,
+          "output": 66,
+          "cached": 640,
+          "cost": 0.0079836,
+          "requests": 1,
+          "models": [
+            [
+              "deepseek-flash",
+              "73542ed2c8053d571c85d712aa4ac397"
+            ]
+          ],
+          "stop": "completed",
+          "initial_balance": 8956,
+          "total": 23465,
+          "within": true,
+          "passed": true,
+          "consistent": true,
+          "flags": 0,
+          "guard": true,
+          "issues": [
+            []
+          ],
+          "revisions": 0,
+          "rewrite_requests": 0,
+          "build_ms": 3.7,
+          "closing_ms": 1026.451,
+          "total_ms": 29090.451
+        },
+        "compact": {
+          "tokens": 910,
+          "input": 851,
+          "output": 59,
+          "cached": 640,
+          "cost": 0.0009196,
+          "requests": 1,
+          "models": [
+            [
+              "deepseek-flash",
+              "73542ed2c8053d571c85d712aa4ac397"
+            ]
+          ],
+          "stop": "completed",
+          "initial_balance": 8956,
+          "total": 19954,
+          "within": true,
+          "passed": true,
+          "consistent": true,
+          "flags": 0,
+          "guard": true,
+          "issues": [
+            []
+          ],
+          "revisions": 0,
+          "rewrite_requests": 0,
+          "build_ms": 4.15,
+          "closing_ms": 757.451,
+          "total_ms": 28821.451
+        }
+      }
+    }
+  ]
+}
