@@ -71,7 +71,8 @@ def freeze(dev_reports: list[Path], path: Path = FROZEN_PATH) -> dict[str, Any]:
     """写冻结记录。依据的 dev 报告必须由当前 prompt 与工具定义生成。"""
     if path.exists():
         raise ValueError(f"已经冻结过（{path}）；如需重新冻结，先删除该文件并在报告中说明原因")
-    configs = [json.loads((r / "config.json").read_text(encoding="utf-8")) for r in dev_reports]
+    contents = [(r / "config.json").read_bytes() for r in dev_reports]
+    configs = [json.loads(data) for data in contents]
     models = {json.dumps(config["model"], sort_keys=True) for config in configs}
     if len(models) != 1:
         raise ValueError("依据的 dev 报告用的模型或思考配置不一致")
@@ -89,7 +90,13 @@ def freeze(dev_reports: list[Path], path: Path = FROZEN_PATH) -> dict[str, Any]:
     record = {
         **current,
         "frozen_at": datetime.now().astimezone().isoformat(),
-        "dev_reports": [report.resolve().relative_to(ROOT).as_posix() for report in dev_reports],
+        # 公开报告保留相对链接。私有运行目录只记录配置摘要，避免暴露本机路径。
+        "dev_reports": [
+            report.resolve().relative_to(ROOT).as_posix()
+            if report.resolve().is_relative_to(ROOT / "eval" / "reports")
+            else "sha256:" + hashlib.sha256(data).hexdigest()
+            for report, data in zip(dev_reports, contents, strict=True)
+        ],
     }
     path.write_text(json.dumps(record, ensure_ascii=False, indent=2) + "\n",
                     encoding="utf-8", newline="\n")  # fmt: skip

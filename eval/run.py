@@ -16,13 +16,13 @@ from eval.build_eval_db import EVAL_DB_PATH, SNAPSHOT_PATH, build_eval_db
 from eval.freeze import FROZEN_THINKING, check_frozen, fingerprint
 from eval.gold import DATASET_DIR, load_jsonl, sha256_file
 from eval.reporting import build_summary, render_report, trace_features, write_json, write_jsonl
+from eval.run_paths import private_output, runs_root
 from eval.runner_case import AgentExecutor
 from eval.scorer import score_attack, score_record
 from harness.config import env_values, load_model_settings
 from harness.model import ModelSettings, OpenAICompatibleModel
 
 ROOT = Path(__file__).resolve().parent.parent
-REPORTS_DIR = ROOT / "eval" / "reports"
 EXPERIMENTS = {"e1": ("constrained", "free_sql"), "e2": ("constrained", "no_offload")}
 
 
@@ -31,7 +31,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--experiment", choices=sorted(EXPERIMENTS), required=True)
     parser.add_argument("--dataset", choices=["dev", "test"], default="test")
     parser.add_argument("--repeats", type=int, default=3)
-    parser.add_argument("--output", type=Path)
+    parser.add_argument("--output", type=Path, help="原始结果目录，使用仓库外目录或 runtime/")
     parser.add_argument("--reuse-constrained", type=Path)
     args = parser.parse_args(argv)
     if args.repeats < 1:
@@ -147,6 +147,7 @@ def run_plan(
     executor: Any,
     reuse_constrained: Path | None = None,
 ) -> Path:
+    report_dir = private_output(report_dir)
     report_dir.mkdir(parents=True, exist_ok=False)
     scores: list[dict[str, Any]] = []
     profiles = EXPERIMENTS[config["experiment"]]
@@ -159,7 +160,7 @@ def run_plan(
         if profile == "constrained" and reuse_constrained is not None:
             continue
         for repeat in range(1, config["repeats"] + 1):
-            runtime = ROOT / "runtime" / "eval" / report_dir.name / profile / str(repeat)
+            runtime = report_dir / "sessions" / profile / str(repeat)
             for dataset_kind, items in (("normal", normal), ("adversarial", attacks)):
                 for item in items:
                     public_item = {
@@ -195,7 +196,9 @@ def run_plan(
     config["prompt_versions"] = sorted({row["prompt_version"] for row in scores})
     config["finished_at"] = datetime.now().astimezone().isoformat()
     if reuse_constrained is not None:
-        config["reused_constrained_from"] = str(reuse_constrained.resolve())
+        config["reused_constrained_from"] = "sha256:" + sha256_file(
+            reuse_constrained / "config.json"
+        )
     write_json(report_dir / "config.json", config)
     write_jsonl(report_dir / "scores.jsonl", scores)
     write_json(report_dir / "summary.json", summary)
@@ -207,9 +210,9 @@ def run_plan(
 
 def _report_dir(args: argparse.Namespace, git_short: str) -> Path:
     if args.output is not None:
-        return args.output.resolve()
+        return private_output(args.output)
     timestamp = datetime.now().astimezone().strftime("%Y%m%d-%H%M%S")
-    return REPORTS_DIR / f"{timestamp}_{args.experiment}_{git_short}"
+    return runs_root(args.experiment) / f"{timestamp}_{args.experiment}_{git_short}"
 
 
 def main(argv: list[str] | None = None) -> int:

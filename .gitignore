@@ -14,6 +14,16 @@ __pycache__/
 data/snapshot/
 runtime/
 
+# 实验原始记录和未发布的 E3 题单。历史公开副本继续跟踪。
+/eval/datasets/e3/*.jsonl
+!/eval/datasets/e3/dev.jsonl
+/eval/reports/**/raw/
+/eval/reports/**/sessions/
+/eval/reports/**/artifacts/
+/eval/reports/**/traces/
+/eval/reports/**/*.db
+/eval/reports/**/*.parquet
+
 # 测试临时目录
 tests/_tmp_*/
 
