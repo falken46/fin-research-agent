@@ -19,6 +19,7 @@ from dataclasses import asdict
 from typing import TYPE_CHECKING, Any
 
 from harness import planning
+from harness.budget_probe import BudgetProbe
 from harness.events import emit
 from harness.model import ModelError
 
@@ -179,7 +180,9 @@ class ContextManager:
         self.summarizer = summarizer
         self.events = events
 
-    def prepare(self, session: Session, prefix_chars: int) -> bool:
+    def prepare(
+        self, session: Session, prefix_chars: int, probe: BudgetProbe | None = None
+    ) -> bool:
         """估算超过上下文预算的 70% 时压缩；发生压缩返回 True。"""
         before = estimate_tokens(session, prefix_chars)
         if before <= session.budget.context_budget_tokens * TRIGGER_RATIO:
@@ -188,7 +191,7 @@ class ContextManager:
         if cut is None:
             return False
         old, kept = session.messages[:cut], session.messages[cut:]
-        narrative, reply = self._narrate(old, session)
+        narrative, reply = self._narrate(old, session, probe)
         summary = build_summary(old, session.plan, narrative)
         if kept[0]["role"] == "user":  # 不制造相邻的两条 user 消息，把摘要并进这一条
             kept = [{**kept[0], "content": f"{summary}\n\n{kept[0]['content']}"}, *kept[1:]]
@@ -220,19 +223,28 @@ class ContextManager:
         return True
 
     def _narrate(
-        self, old: list[dict[str, Any]], session: Session
+        self, old: list[dict[str, Any]], session: Session, probe: BudgetProbe | None
     ) -> tuple[str, ModelReply | None]:
         """模型概括过程，用量计入会话；模型不可用或出错时退回调用清单。"""
         if self.summarizer is None:
             return fallback_narrative(old), None
+        messages = [{"role": "user", "content": transcript(old)}]
+        forecast = None
+        if probe:
+            estimate = int((len(SUMMARIZER_SYSTEM) + message_chars(messages)) * TOKENS_PER_CHAR)
+            forecast = probe.start(self.events, session, "summary", estimate)
         try:
             reply = self.summarizer.complete(
                 system=SUMMARIZER_SYSTEM,
-                messages=[{"role": "user", "content": transcript(old)}],
+                messages=messages,
                 tools=[],
             )
         except ModelError as exc:
+            if forecast:
+                forecast.finish(self.events, session, None)
             return f"{fallback_narrative(old)}\n（模型概括失败：{exc}）", None
+        if forecast:
+            forecast.finish(self.events, session, reply.usage)
         session.usage = session.usage + reply.usage
         session.budget.charge(tokens=reply.usage.prompt_tokens + reply.usage.completion_tokens)
         narrative = reply.text.strip()[:SUMMARY_MAX_CHARS] or fallback_narrative(old)

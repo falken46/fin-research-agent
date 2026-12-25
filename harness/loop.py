@@ -16,14 +16,18 @@ import json
 from dataclasses import asdict, dataclass
 
 from harness import planning
-from harness.context import ContextManager
-from harness.contracts import ModelReply, RunResult, StopReason
+from harness.budget_policy import BudgetPolicy, Control
+from harness.budget_probe import BudgetProbe, remaining
+from harness.budget_stages import StagedControl, StagedPolicy
+from harness.context import ContextManager, estimate_tokens
+from harness.contracts import ModelReply, RunResult, StopReason, ToolResult
 from harness.dispatcher import Dispatcher
 from harness.events import EventSink, emit
 from harness.hooks import HookOutcome, HookRegistry
 from harness.model import ChatModel, ModelError
 from harness.session import Session, SessionStore
 from harness.tools import Registry
+from harness.work_policy import WorkControl, WorkPolicy
 
 MAX_OUTPUT_REVISIONS = 1  # 回答发出前检查最多要求改写一次，防止来回打转
 
@@ -38,8 +42,10 @@ class Agent:
     store: SessionStore | None = None
     hooks: HookRegistry | None = None
     context: ContextManager | None = None
+    budget_probe: BudgetProbe | None = None
+    budget_policy: BudgetPolicy | None = None
 
-    def run(self, session: Session, user_input: str) -> RunResult:
+    def run(self, session: Session, user_input: str, *, pause_on_submit: bool = False) -> RunResult:
         session.append_user(user_input)
         tools = self.registry.schemas(session.enabled_tools)  # 一次运行内固定，保持前缀稳定
         emit(self.events, session, "session_start", profile=session.profile, question=user_input,
@@ -47,26 +53,85 @@ class Agent:
              prompt_version=session.prompt_version)  # fmt: skip
         prefix_chars = len(self.system_prompt) + len(json.dumps(tools, ensure_ascii=False))
 
+        probe = self.budget_probe
+        control = None
+        staged = None
+        if isinstance(self.budget_policy, StagedPolicy):
+            controller = (
+                WorkControl if isinstance(self.budget_policy, WorkPolicy) else StagedControl
+            )
+            staged = controller(policy=self.budget_policy, events=self.events, tools=tools)
+            control = staged
+        elif self.budget_policy:
+            control = Control(self.budget_policy, self.events)
+        closing_base = None
+        timeout = revising = False
+        answer_only = False
         for _ in range(session.budget.max_turns):
             session.turn += 1
-            if self.context is not None:
-                self.context.prepare(session, prefix_chars)
+            compacted = False
+            if self.context is not None and not (
+                control and control.skip_summary(session, prefix_chars)
+            ):
+                compacted = self.context.prepare(session, prefix_chars, probe)
+            if control and not control.prepare(session, prefix_chars, self.dispatcher):
+                return self._finish(session, "budget_exceeded")
+            available = staged.exploration_tools if staged else tools
+            if control and control.limited:
+                available = (
+                    []
+                    if control.submitted or session.parent_id
+                    else [t for t in tools if t["function"]["name"] == control.policy.submit]
+                )
+            if answer_only:
+                available = []
+                if remaining(session)[0] < estimate_tokens(session, len(self.system_prompt)) + 512:
+                    return self._finish(session, "budget_exceeded")
+            forecast = None
+            if probe:
+                kind = "closing" if closing_base is not None else "agent"
+                forecast = probe.start(
+                    self.events,
+                    session,
+                    "revision" if revising else kind,
+                    staged.prompt if staged else estimate_tokens(session, prefix_chars),
+                    None if compacted or staged else closing_base,
+                    timeout,
+                )
+                closing_base = None
+                timeout = revising = False
             sent = len(session.messages)
             emit(self.events, session, "model_request", messages=sent)
             try:
                 reply = self.model.complete(
-                    system=self.system_prompt, messages=session.messages, tools=tools
+                    system=self.system_prompt, messages=session.messages, tools=available
                 )
             except ModelError as exc:
+                if forecast:
+                    forecast.finish(self.events, session, None)
                 emit(self.events, session, "error", source="model", message=str(exc))
                 return self._finish(session, "model_error")
             self._record(session, reply, sent)
+            if staged and reply.usage.prompt_tokens > 0:
+                staged.record_prefix(available)
+            if forecast:
+                forecast.finish(self.events, session, reply.usage)
             session.append_assistant(reply)
+
+            if answer_only:
+                if reply.usage.prompt_tokens <= 0:
+                    return self._finish(session, "model_error")
+                if remaining(session)[0] < 0:
+                    return self._finish(session, "budget_exceeded")
+                if reply.tool_calls:
+                    return self._finish(session, "output_blocked")
 
             if not reply.tool_calls:
                 outcome = self._before_output(reply.text, session)
                 if outcome.action == "revise" and session.output_revisions < MAX_OUTPUT_REVISIONS:
                     session.output_revisions += 1
+                    answer_only = "final_check" in (outcome.details or {})
+                    revising = True
                     session.append_user(f"<revision_request>{outcome.message}</revision_request>")
                     continue
                 if outcome.action == "block":
@@ -76,12 +141,51 @@ class Agent:
                 return self._finish(session, "completed", answer)
 
             for call in reply.tool_calls:
-                session.budget.charge(tool_calls=1)
-                session.append_tool(call.id, self.dispatcher.execute(call, session))
+                if probe:
+                    left, calls = remaining(session)
+                    emit(
+                        self.events,
+                        session,
+                        "budget_tool",
+                        tool_call_id=call.id,
+                        remaining_tokens=left,
+                        calls_left=calls,
+                        would_block=left <= 0 or calls <= 0,
+                    )
+                refused = control.refusal(session, call) if control else None
+                if refused:
+                    emit(
+                        self.events,
+                        session,
+                        "budget_action",
+                        action="block_tool",
+                        tool=call.name,
+                        tool_call_id=call.id,
+                        reason=refused,
+                    )
+                    result = ToolResult.failure("blocked_by_hook", refused, retryable=False)
+                else:
+                    session.budget.charge(tool_calls=1)
+                    result = self.dispatcher.execute(call, session)
+                    if control:
+                        control.observe(call, result)
+                session.append_tool(call.id, result)
+                if probe:
+                    if result.error and result.error.code == "timeout":
+                        timeout = True
+                    if call.name == probe.closing_tool and result.ok:
+                        closing_base = reply.usage.prompt_tokens + reply.usage.completion_tokens
             reminder = planning.after_round(session, {call.name for call in reply.tool_calls})
             if reminder:
                 session.append_user(reminder)
-            if session.budget.exceeded():
+            if pause_on_submit and not session.parent_id and control and control.submitted:
+                return self._finish(session, "submitted")
+            if session.budget.exceeded() and not (
+                control
+                and control.policy.active
+                and control.submitted
+                and remaining(session)[0] > 0
+            ):
                 return self._finish(session, "budget_exceeded")
         return self._finish(session, "max_turns")
 

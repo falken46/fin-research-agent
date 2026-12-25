@@ -17,6 +17,10 @@ from harness.db import connect
 
 EventType = Literal[
     "session_start",
+    "budget_forecast",
+    "budget_actual",
+    "budget_tool",
+    "budget_action",
     "model_request",
     "model_response",
     "tool_call_proposed",
@@ -38,6 +42,7 @@ EventType = Literal[
     "subagent_finished",
     "hook_result",
     "compaction",
+    "closing_rejected",
     "final_answer",
     "error",
     "session_end",

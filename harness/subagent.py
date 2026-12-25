@@ -89,6 +89,9 @@ def run_subagent(
         return ToolResult.failure("invalid_arguments", str(exc))
     prompt_version = hashlib.sha256(system_prompt.encode("utf-8")).hexdigest()[:12]
     child = child_session(parent, tools, prompt_version)
+    if agent.budget_policy:
+        tools = tools - {agent.budget_policy.submit}
+        child.enabled_tools = tools
     emit(agent.events, parent, "subagent_started", child_session_id=child.id, task=args.task,
          tools=sorted(tools))  # fmt: skip
 

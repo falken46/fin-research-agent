@@ -12,10 +12,11 @@ from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 
+from domain.final_answer import FinalCheck
 from domain.guards import NumberTracer, ReturnPromiseGuard
 from domain.query import FieldDictionary, register_query_tools
 from domain.report import register_report_tools
-from domain.sandbox import register_sandbox_tools
+from domain.sandbox import Runner, register_sandbox_tools
 from harness.approval import ApprovalProvider, AutoDeny
 from harness.artifacts import ArtifactStore
 from harness.builtin_tools import register_builtin_tools
@@ -38,7 +39,7 @@ SUBAGENT_PROMPT_PATH = ROOT / "domain" / "prompts" / "system_subagent.md"
 SKILLS_DIR = ROOT / "domain" / "skills"
 MANIFEST_PATH = ROOT / "data" / "manifest.json"
 RUNTIME_DIR = ROOT / "runtime"
-GUARDS = frozenset({"number_trace", "return_promise"})
+GUARDS = frozenset({"number_trace", "return_promise", "final_check"})
 
 
 @dataclass
@@ -68,6 +69,7 @@ def build(
     runtime_dir: Path = RUNTIME_DIR,
     approval: ApprovalProvider | None = None,
     guards: tuple[str, ...] = (),
+    sandbox_runner: Runner | None = None,
 ) -> Bundle:
     """approval 默认 AutoDeny：需要人工批准的动作在没有人可问时一律拒绝。
 
@@ -84,7 +86,7 @@ def build(
     register_builtin_tools(registry, skills)
     register_query_tools(registry, FieldDictionary.load())
     register_report_tools(registry)
-    register_sandbox_tools(registry, runtime_dir / "sandbox")
+    register_sandbox_tools(registry, runtime_dir / "sandbox", runner=sandbox_runner)
 
     trace = JsonlTrace(runtime_dir / "traces")
     events = FanOut(trace, AuditLog(runtime_dir / "sessions.db"))  # 全部进 trace，合规子集进审计表
@@ -106,6 +108,8 @@ def build(
         artifacts=artifacts,
     )
     hooks = HookRegistry()
+    if "final_check" in guards:
+        hooks.before_output.append(FinalCheck())
     if "return_promise" in guards:  # 先查承诺：要改写的回答不必做溯源
         hooks.before_output.append(ReturnPromiseGuard())
     if "number_trace" in guards:

@@ -49,7 +49,9 @@ def estimate_cost(trace_path: Path) -> tuple[float, str] | None:
 
 
 def ask(question: str, profile: str) -> int:
-    bundle = build(profile, approval=CliApproval(), guards=("return_promise", "number_trace"))
+    bundle = build(
+        profile, approval=CliApproval(), guards=("final_check", "return_promise", "number_trace")
+    )
     session = new_session(bundle)
     result = bundle.agent.run(session, question)
 

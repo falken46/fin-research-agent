@@ -24,6 +24,7 @@ RiskLevel = Literal["read", "compute", "export", "meta"]
 Decision = Literal["allow", "ask", "deny"]
 StopReason = Literal[
     "completed",
+    "submitted",
     "max_turns",
     "budget_exceeded",
     "model_error",
