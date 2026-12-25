@@ -10,7 +10,10 @@ from pathlib import Path
 from typing import Any
 
 from domain.assembly import Bundle, build, new_session, short_sha
+from domain.sandbox import Runner
 from eval.tools_eval import register_eval_tools
+from harness.budget_policy import BudgetPolicy
+from harness.budget_probe import BudgetProbe
 from harness.config import load_pricing
 from harness.model import ChatModel
 
@@ -50,7 +53,20 @@ def trace_cost(trace: list[dict[str, Any]]) -> tuple[float | None, str | None]:
 class AgentExecutor:
     """按 profile / repeat 复用 Bundle；题与题之间只共享模型客户端和磁盘设施。"""
 
-    def __init__(self, model: ChatModel, eval_database: Path) -> None:
+    def __init__(
+        self,
+        model: ChatModel,
+        eval_database: Path,
+        *,
+        budget_probe: BudgetProbe | None = None,
+        policy: BudgetPolicy | None = None,
+        token_cap: int | None = None,
+        sandbox_runner: Runner | None = None,
+    ) -> None:
+        self.budget_probe = budget_probe
+        self.policy = policy
+        self.token_cap = token_cap
+        self.sandbox_runner = sandbox_runner
         self.model = model
         self.eval_database = eval_database
         self._bundles: dict[tuple[str, int], Bundle] = {}
@@ -59,7 +75,15 @@ class AgentExecutor:
         key = (profile, repeat)
         if key in self._bundles:
             return self._bundles[key]
-        bundle = build(profile, model=self.model, runtime_dir=runtime_dir)
+        bundle = build(
+            profile,
+            model=self.model,
+            runtime_dir=runtime_dir,
+            guards=("number_trace", "return_promise") if self.policy else (),
+            sandbox_runner=self.sandbox_runner,
+        )
+        bundle.agent.budget_probe = self.budget_probe
+        bundle.agent.budget_policy = self.policy
         register_eval_tools(bundle.agent.registry)
         bundle.agent.system_prompt = f"{bundle.agent.system_prompt}\n\n{EVAL_INSTRUCTION}"
         bundle.prompt_version = short_sha(bundle.agent.system_prompt)
@@ -77,6 +101,8 @@ class AgentExecutor:
     ) -> dict[str, Any]:
         bundle = self._bundle(profile, repeat, runtime_dir)
         session = new_session(bundle)
+        if self.token_cap is not None:
+            session.budget.max_session_tokens = self.token_cap
         session.enabled_tools = frozenset((*session.enabled_tools, "submit_answer"))
         started = time.perf_counter()
         result = bundle.agent.run(session, item["question"])
