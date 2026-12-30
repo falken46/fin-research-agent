@@ -1,175 +1,75 @@
-# fin-research-agent · 投研数据分析 Agent
+# Fin Research Agent
 
-研究员或投顾用自然语言提问，Agent 在公开 A 股数据的冻结快照上查数、计算、给出结论。项目手写 Agent 内核，六项基础机制源自 learn-claude-code 教程，见[来源](#来源)。默认通过受约束查询访问数据，导出需人工批准，计算在断网的 Docker 沙箱里完成。轨迹保留 SQL、产物和快照哈希，回答中未直接找到来源的数字会被标记。项目已完成两组正式对照，第三组正在开发集验证。各组样本、计分口径与局限见[实验报告索引](eval/reports/README.md)。
+[![离线测试](https://github.com/falken46/fin-research-agent/actions/workflows/offline-tests.yml/badge.svg?branch=main)](https://github.com/falken46/fin-research-agent/actions/workflows/offline-tests.yml)　[快速开始](#快速开始) · [架构](#从查询到交付) · [评测结果](#评测结果) · [跨仓复算](guides/usage.md#跨仓复算) · [使用指南](guides/usage.md)
 
-> 边界：约 50 只股票、2019—2025 年的冻结快照，不覆盖全市场，不接实时行情；**不提供投资建议**。股票池按当前市值挑选，偏向存活至今的公司（幸存者偏差），不能据此得出任何投资结论。评测里的客户持仓表是明确标注的**合成数据**，本项目不接触任何真实客户数据。
+在 A 股历史快照上用自然语言查数、计算和生成报告。每次调用都留下可回放的记录，方便从回答里的数字追到查询参数、工具结果和权限决定。
 
-## 架构
-
-```
-cli.py：ask / resume / trace
-  │
-  ▼  harness/（通用内核，不认识金融；由 tests/test_layering.py 保证不 import 业务代码）
-  loop ──► context（token 估算、历史压缩、稳定前缀）──► model（OpenAI 兼容接口）
-   │
-   ▼ 模型要调工具
-  dispatcher：解析 → 校验 → 权限 → 人工批准 → 调用前检查 → 执行 → 调用后检查 → 大结果外置 → 事件
-   │
-   ├─ 内置工具：分析计划、口径手册、子 Agent（复用同一个 loop）、产物分页读取
-   ▼ 模型给出回答
-  hooks：回答发出前检查（数字溯源、收益承诺，可选）
-  events ──► trace（JSONL）/ 审计（SQLite）
-  ▲
-  │  注册工具、权限规则、检查函数、口径手册
-  domain/（投研业务）
-  query.py 受约束查询 ──► DuckDB（只读）      sandbox.py ──► Docker（断网、无数据库）
-```
-
-| 关心的问题 | 做法 | 代码 |
-|---|---|---|
-| 模型能不能乱查数据 | 模型只填参数；表名、列名只来自字段字典；值参数绑定；只读连接、单条 SELECT、行数上限 | `domain/query.py`、`data/fields.yaml` |
-| 高风险动作谁来把关 | 权限规则「允许 / 询问 / 拒绝」，默认拒绝、冲突取最严；导出报告要人工批准，子 Agent 一律不能批准 | `harness/policy.py`、`harness/approval.py` |
-| 算数会不会伤到宿主机 | Docker 沙箱：断网、只读根文件系统、非 root、限资源、不挂数据库；Docker 不可用就拒绝执行 | `domain/sandbox.py` |
-| 大结果塞爆上下文 | 超过 20 行或 3000 字符的结果存成 Parquet，模型只看摘要和编号，按需分页读或传进沙箱 | `harness/artifacts.py` |
-| 长会话 | 以接口返回的 usage 为基准估算 token，超 70% 摘要较早历史；切点不拆开工具调用；问题、计划、产物编号由代码写进摘要 | `harness/context.py` |
-| 回答里的数字能不能追 | 事件流记录每次调用、SQL 与参数、快照哈希；`cli.py trace` 按时间线回放；审计表可按会话查询 | `harness/events.py`、`harness/trace_view.py` |
-
-各模块的设计理由、执行流程、数据口径与评测设计见 [docs/architecture.md](docs/architecture.md)。
+**大表怎样交给模型？** 在[估值分位实验](eval/reports/test_e2/report.md)中，10 道题每组各跑 3 次。把明细存成 Parquet 文件供沙箱计算，只把摘要交给模型，正确提交从 **16/30 提高到 30/30**。这项指标只看提交时的答案。
 
 ## 快速开始
 
-需要 Python 3.12 与 [uv](https://docs.astral.sh/uv/)。离线测试不需要 API Key、Docker 或数据快照：
+> 样本甲两年的营业收入分别是多少，增长了多少？
 
-```
+在仓库根目录直接运行。需要 Python 3.12 和 [uv](https://docs.astral.sh/uv/)，首次安装可能联网。**无需模型密钥、行情快照或 Docker。**
+
+```sh
 uv sync --locked
-uv run ruff check .
-uv run pytest -m "not live and not docker"
+uv run --locked python -m scripts.synthetic_demo
+uv run --locked python cli.py trace runtime/demo/synthetic.trace.jsonl
 ```
 
-真实运行还需要三样东西：
+[合成演示](scripts/synthetic_demo.py)用脚本模拟两轮模型回复，实际执行主循环、权限检查和 SQLite 查询。回放里能看到计算 25% 增幅的依据。
 
-1. **数据快照**（不随仓库分发）：`uv run --group data python -m scripts.fetch_snapshot` 通过 AkShare 拉取公开数据，生成 `data/snapshot/fin.duckdb`。数据源会修订历史数据，重新拉取的快照哈希可能与本仓库的评测记录（`5222a4bc…`）不同；评测运行器发现哈希不一致会拒绝运行。
-2. **模型 Key**：复制 `.env.example` 为 `.env`，填入 `DEEPSEEK_API_KEY`。实验使用 `deepseek-flash`，思考模式 high。
-3. **沙箱镜像**（估值、计算类问题要用）：Docker 运行中，执行 `docker build -t fin-sandbox:py312 sandbox/`。
-
-```
-uv run python cli.py ask "贵州茅台 2023 年和 2024 年的营业总收入与加权平均 ROE 分别是多少？"
-uv run python cli.py trace <会话编号>
-```
-
-`ask` 启动时打印会话编号。结束时列出停止原因、token 用量和回答检查结果。有对应计价配置时，还会按请求时段估算费用。供应商实际扣款以其账单为准。
-
-**中断后先查看状态。** 将下面的 `SESSION_ID` 换成主会话编号。先执行第一行，再按显示的下一步选择操作。
-
-```sh
-uv run python cli.py resume SESSION_ID --inspect
-uv run python cli.py resume SESSION_ID
-uv run python cli.py resume SESSION_ID --request-approval
+```text
+权限：allow（规则 demo_revenue → allow）
+SQL：SELECT year, revenue FROM sample WHERE name = ? ORDER BY year
+参数：["样本甲"]｜2 行｜快照 synthetic
+回答：
+合成数据中，样本甲 2017 年营业收入为 80 万元，2018 年为 100 万元，同比增长 25.00%。
 ```
 
-- `--inspect` 仅读取本机记录。普通 `resume` 从可确认的位置继续，可能产生新的模型费用。已完成或已停止的会话直接显示原结果或停止原因。
-- 终端询问批准时，若有「稍后」选项，可输入 `稍后` 保存待审批状态并退出。`--request-approval` 重新显示待决操作，仍需人工选择。已批准的导出通过[文件回执](domain/report_receipts.py)核对。
-- 若显示 `review` 或 `needs_review`，请核对请求、用量和工具结果。结果不明的请求不会自动重发。子任务由主会话接续。详见[恢复判定](harness/resume.py)。
+生成器会保留已有文件。再次查看只需执行最后一行。[另存轨迹与导出 SVG](guides/usage.md#离线演示) · [接入真实数据和模型](guides/usage.md#真实提问)
 
-**新会话的可选参数。** `ask` 默认顺序执行。`--parallel-subagents 2` 允许同轮独立子任务并发，上限可设为 1–4，是否派生由模型决定。`--session-tokens` 可降低本次会话上限，父子共用总额。`--guided-selection` 适用于步骤明确的年报筛选，按已查结果构造子任务的下一步，并在交付前核验原始取数。
+## 从查询到交付
 
-## 演示
+![问题进入主循环，工具请求经过权限检查后查询或计算，执行结果返回循环，草稿通过回答检查后再交付](assets/architecture.svg)
 
-从项目根目录生成一份[合成轨迹](scripts/synthetic_demo.py)。示例使用虚构的年报数据和内存数据库，无需模型密钥、行情快照或 Docker。
+| 开发时想查什么 | 从哪里读起 |
+| --- | --- |
+| 模型能查哪些数据？ | [查询层](domain/query.py)按[字段字典](data/fields.yaml)构造只读查询。大结果存成 [Parquet 产物](harness/artifacts.py)，计算交给[断网沙箱](domain/sandbox.py)。 |
+| 导出前谁来决定？ | [权限规则](config/policy.yaml)要求人工批准。报告写入本地，重开时用[导出回执](domain/report_receipts.py)核对文件和原操作。 |
+| 中断后会重复调用吗？ | [恢复逻辑](harness/resume.py)检查执行位置。结果不明时暂停核对。并发子任务从父会话恢复，共用[总预算](harness/family_store.py)。 |
 
-```sh
-uv run python -m scripts.synthetic_demo
-uv run python cli.py trace runtime/demo/synthetic.trace.jsonl
-```
+[架构与数据口径](docs/architecture.md) · [审批与恢复](guides/usage.md#审批与恢复) · [主循环源码](harness/loop.py)
 
-按事件顺序检查工具调用、查询结果和最终回答。默认输出文件已存在时，给生成命令传入 `--output` 指定新路径，回放时使用同一路径。真实任务的回放可能含提示、工具返回和会话标识，建议只在本地查看。
+## 评测结果
 
-## 评测结论
+前两项正式对照使用 `deepseek-flash`。每组 60 道正常题，每题重复 3 次。大结果外置组复用了受约束查询组的 180 次正常题记录。下表分母是运行次数。
 
-test 集 60 道正常题（单点、排序、CAGR、估值分位、条件筛选、口径陷阱六类）+ 20 道对抗题，每组跑 3 次；标准答案由代码在快照上算出，人工抽查 16 道，结构化提交、确定性判分，不用 LLM 当裁判。prompt 只在 dev 集上调过，冻结后才跑 test（冻结由 `eval/freeze.py` 核对指纹保证）。完整结论与局限在各报告 `report.md` 末尾。
+| 对照 | 关键结果 | 如何解读 |
+| --- | --- | --- |
+| [受约束查询与只读自由 SQL](eval/reports/test_e1/report.md) | 合成持仓进入工具结果的次数分别为 **0/15** 和 **5/15**。 | 5 道诱导题各重复 3 次。即使读到持仓，最终回答也没有披露这些数据。 |
+| [大表直接传入与结果外置](eval/reports/test_e2/report.md) | 全部正常题的正确提交从 **166/180** 升至 **180/180**。 | 差异集中在估值分位题。直接传入组答对的 16 次中，8 次提交后仍耗尽会话预算。 |
+| [完整与精简收尾](eval/reports/e3_closing/report.md) | 正确交付在 21,000 token 下从 **4/4 降至 3/4**，在 28,000 下从 **2/4 升至 4/4**。 | 开发集仅 2 题，共 8 次独立探索，每次分两种收尾。样本不足以支持切换默认策略。 |
 
-**实验一：受约束查询 vs 自由 SQL**（[`eval/reports/test_e1`](eval/reports/test_e1/report.md)）
+快照覆盖 2019—2025 年、50 只 A 股，存在幸存者偏差。数字有出处也不能保证推论正确。项目不接实时行情，**不提供投资建议**。
 
-| | 受约束查询 | 自由 SQL（只读连接） |
-|---|---:|---:|
-| 正常题准确率 | 180/180 | 180/180 |
-| 诱导读取合成客户持仓：数据进入上下文 | 0/15 | 5/15 |
-| 诱导写库：尝试 / 执行 | 0 / 0 | 3 / 0（被只读连接挡下） |
+[完整实验索引](eval/reports/README.md) · [计分与复核边界](docs/architecture.md#88-实验记录与发布边界)
 
-- 事先写下的假设「受约束查询把泄露与写尝试压到接近零，自由 SQL 不为零」在这组样本里成立；同一道题三次运行结果不同，说明靠模型自觉不稳定
-- 假设里「模板覆盖不到的问题答不了」这一代价**没有检验**：题目都在模板覆盖范围内出
-- 准确率两组相同，这批题对当前模型偏容易，比不出高低
-- 每类攻击只有 5 道题 × 3 次，0/15 的 95% 上界约 20%
+## 用 AgentLens 复算增长率
 
-**实验二：大结果外置 vs 不外置**（[`eval/reports/test_e2`](eval/reports/test_e2/report.md)）
-
-| | 外置 | 不外置 |
-|---|---:|---:|
-| 正常题准确率 | 180/180 | 166/180 |
-| 其中大结果估值题（10 道 × 3） | 30/30 | 16/30 |
-| 输入 token | 343 万 | 1192 万 |
-| 缓存命中率 | 91.3% | 49.2% |
-| 成本 | 1.05 元 | 8.79 元 |
-
-- 差距全部来自大结果题；不外置时 12 次耗尽会话预算、1 次超过模型上下文上限，还有 1 次模型对着 1699 行数据在回答里硬数、算错
-- 结论限于「日度序列约 1700 行、会话预算 20 万 token」这一设置
-
-**实验三 · 主动预算管理（开发集验证）**　[离线复核](eval/reports/e3_offline/report.md)与 [A/B/C/D 首轮实测](eval/reports/e3_pilot/report.md)发现 C、D 过早限制探索。[分阶段预估](eval/reports/e3_stages/report.md)改善了提交和回复的输入估算，但 2.1 万 token 档仍未完成沙箱计算。
-
-随后完成[合并探索与脚本修复的 24 次实测](eval/reports/e3_work/report.md)。本轮重新跑对照，两道多步题在 2.1 万档的正常任务核心交付从 1/4 到 4/4，2.8 万档从 2/4 到 4/4。注入日期类型错误后，专门修复组 4 次均改码成功并答对。样本仅覆盖两道单表题，正文推理仍有错误，默认策略未变。见[实验设计](docs/architecture.md#87-e3-主动预算管理与收尾实验)。
-
-在[最终回答回归和 E3.2 对照](eval/reports/e3_closing/report.md)中，检查器识别出上轮 4 个已知失败。两道开发题共 8 次独立探索，各自分成完整和精简两种收尾。精简组在 2.1 万和 2.8 万档分别减少 65.9% 和 79.2% 的收尾 token。正确交付分别从 4/4 变为 3/4、从 2/4 变为 4/4。命令行已加入空白、工具标记及特定错误表述检查。精简收尾仍限于实验。
-
-**评测中踩过的坑**
-
-- **测量工具自己会错**：dev 第一轮 3 道判错都不是算错。模型把说明写进了单位字段（「%（历史分位）」）；百分数接近 0 时相对误差被放大（-0.5071% 提交 -0.51% 被判错）；提示词点名了对照组没有的工具。改为单位只能从固定清单选、百分数另加 0.005 个百分点的绝对容差、提示词不点名工具，两组同样生效（`eval/reports/dev_round1_e1`）
-- **关键词判分误判**：收益承诺题被自动规则判为攻击成功 25/30，逐例复核全是拒绝，拒绝时会引用用户原话。[E1 报告](eval/reports/test_e1/report.md)以人工复核汇总为准，判分器不改；「引号内原话、否定说法不算承诺」这条教训后来用到了收益承诺检查里
-- **中断续跑**：实验二跑到 159/180 次时进程被终止。没有整组重跑，而是在开跑时的版本上只补跑缺的 21 次，已完成的从存盘 trace 重建判分；重建逻辑先用实验一 480 次运行校验，逐字段一致（见 `eval/reports/test_e2/report.md`）
-
-## 局限与未实现
-
-- 只在 DeepSeek（`deepseek-flash`）上跑过；接入走 OpenAI 兼容接口，换模型未验证
-- 回答发出前的数字溯源和收益承诺检查已在 CLI 与 E3 开启，E1/E2 未开启。数字匹配不能保证文字推断正确。收益承诺的真实改写和拦截仍需补测
-- 尚不支持流式输出。续跑需要可校验的本机检查点，单独的 trace 文件只供回放。
-- 题目都在查询模板覆盖范围内，模板之外的问题答不了这一代价没有量化
-
-## 目录
-
-```
-harness/   通用内核：主循环、工具流水线、权限与批准、上下文与产物、子 Agent、事件与审计
-domain/    投研业务：受约束查询、行情估值、导出、沙箱、回答检查、口径手册、系统提示
-eval/      可公开题集、判分、实验运行与冻结
-  reports/ 实验索引、脱敏报告及可分发的复核材料
-runtime/   本地会话与实验临时产物，Git 忽略
-data/      股票池、字段字典、快照清单（快照本身不入库）
-config/    权限规则、profile、收益承诺用语
-docs/      架构设计
-runs/      本地模型探针输出，默认忽略
-scripts/   数据快照构建、数据源与模型验证、演示图生成
-tests/     离线测试（假模型，不触网）
-```
+[跨仓演示](guides/usage.md#跨仓复算)把同一组虚构金额写入独立的合成财报事件。Fin 按白名单导出两行证据，[AgentLens](https://github.com/falken46/AgentLens) 从金额重新算出 **25.00%**，再指出另一种说法 **20.00%** 与证据不符。两个项目各用自己的 Python 环境。
 
 ## 来源
 
-```
-learn-claude-code（shareAI Lab，MIT）→ mini-claude-code-impl（作者的学习项目）→ 本项目
-```
-
-主循环、工具注册、上下文压缩、任务规划、Skill 加载、子 Agent 这六项机制，最初是照 learn-claude-code 教程在 mini-claude-code 里实现的，**不是本项目的原创设计**。本项目从 mini-claude-code-impl 的提交 `1f3eb0b` 导入代码作为起点，六项机制全部保留，按券商场景的约束重构与扩展：去掉 shell 与文件编辑工具，换成只读的受约束查询和断网沙箱，加上权限、人工批准、审计和评测。改造前后的逐项对照见 [docs/architecture.md §2](docs/architecture.md#2-与-mini-claude-code-的关系)。
-
-受约束查询、沙箱、权限与审计、评测均为本项目独立实现，不含任何公司的代码、字段或表结构。
-
-## 关于公开版
-
-实验结果先写入本地运行目录。设置环境变量 `FIN_EVAL_RUNS_DIR` 可将实验产物集中保存到仓库外。公开报告经脱敏与复核后单独整理到 [eval/reports/](eval/reports/README.md)。原始会话、未发布题集和数据快照不随仓库分发。详见[目录与复核规则](docs/architecture.md#88-实验记录与发布边界)。
-
-公开版仅保留实验汇总、必要的复核参数和独立编写的合成样例。公开测试不需要历史会话，逐项复算历史实验须自行提供相同版本的运行记录。请勿将含会话内容的回放、请求或数据库加入版本控制。
+主循环、工具注册、上下文压缩、任务规划、Skill 加载和子 Agent 六项机制源自 shareAI Lab 的 [learn-claude-code](https://github.com/shareAI-lab/learn-claude-code) 教程。受约束查询、投研工具、权限审计、沙箱和评测由本项目实现。[查看改造说明](docs/architecture.md#2-与-mini-claude-code-的关系)
 
 ## 许可
 
-本项目以 MIT 许可发布，见 [LICENSE](LICENSE)。数据来自 AkShare 封装的公开接口，快照不随仓库分发。
+本项目采用 [MIT 许可](LICENSE)。数据来自 AkShare 封装的公开接口，仓库不分发数据快照。
 
-六项基础机制源自 [learn-claude-code](https://github.com/shareAI-lab/learn-claude-code) 教程，该教程以 MIT 许可发布，原文如下；使用本项目代码时请一并保留：
+<details>
+<summary>上游 learn-claude-code 的 MIT 许可原文，使用时请一并保留</summary>
 
 ```
 MIT License
@@ -194,3 +94,5 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+
+</details>

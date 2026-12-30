@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1104 552" width="1104" height="552" role="img" aria-labelledby="title desc" font-family="Inter, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif">
+  <title id="title">Fin Research Agent · 执行与恢复</title>
+  <desc id="desc">提问或恢复后进入主循环。工具请求经校验和权限判断，调用查询或计算，结果返回主循环。草稿交给回答检查。检查点用于恢复，事件轨迹用于回放。</desc>
+  <rect x="1" y="1" width="1102" height="550" rx="22" fill="#f4f9f9" stroke="#b8d4d6" stroke-width="2"/>
+  <rect x="36" y="27" width="40" height="40" rx="11" fill="#084c52" stroke="none" stroke-width="1.5"/>
+  <g transform="translate(44 35) scale(1)" fill="none" stroke="white" stroke-width="1.85" stroke-linejoin="round" stroke-linecap="round"><path d="M3 19h18M5 16v-4m5 4V9m5 7v-5m5 5V6M4 8l6-4 5 3 5-5"/></g>
+  <text x="91" y="56" font-size="26" fill="#122f3a" font-weight="700" text-anchor="start">Fin Research Agent</text>
+  <text x="1067" y="55" font-size="22" fill="#395866" font-weight="600" text-anchor="end">投研任务的执行与恢复</text>
+  <rect x="36" y="97" width="292" height="130" rx="15" fill="white" stroke="#b8d4d6" stroke-width="1.5"/>
+  <g transform="translate(58 118) scale(1.12)" fill="none" stroke="#08766e" stroke-width="1.85" stroke-linejoin="round" stroke-linecap="round"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m6 9 3 3-3 3m6 0h5"/></g>
+  <text x="97" y="140" font-size="24" fill="#122f3a" font-weight="700" text-anchor="start">命令行入口</text>
+  <text x="58" y="174" font-size="19" fill="#395866" font-weight="500" text-anchor="start">新问题或已保存的会话</text>
+  <text x="58" y="206" font-size="17" fill="#08766e" font-weight="500" text-anchor="start" font-family="ui-monospace, 'SFMono-Regular', Consolas, 'Liberation Mono', monospace">cli.py</text>
+  <rect x="406" y="97" width="292" height="130" rx="15" fill="#084c52" stroke="#084c52" stroke-width="1.5"/>
+  <g transform="translate(428 118) scale(1.12)" fill="none" stroke="#b2f0df" stroke-width="1.85" stroke-linejoin="round" stroke-linecap="round"><path d="M19 9a8 8 0 0 0-14-2L3 9m0-5v5h5M5 15a8 8 0 0 0 14 2l2-2m0 5v-5h-5"/><circle cx="12" cy="12" r="2"/></g>
+  <text x="467" y="140" font-size="24" fill="white" font-weight="700" text-anchor="start">Agent 主循环</text>
+  <text x="428" y="174" font-size="19" fill="#f2fffd" font-weight="500" text-anchor="start">上下文、预算与子任务</text>
+  <text x="428" y="206" font-size="17" fill="#b2f0df" font-weight="500" text-anchor="start" font-family="ui-monospace, 'SFMono-Regular', Consolas, 'Liberation Mono', monospace">harness/loop.py</text>
+  <rect x="776" y="97" width="292" height="130" rx="15" fill="white" stroke="#b8d4d6" stroke-width="1.5"/>
+  <g transform="translate(798 118) scale(1.12)" fill="none" stroke="#08766e" stroke-width="1.85" stroke-linejoin="round" stroke-linecap="round"><path d="M12 2 3.7 5v6q0 7.4 8.3 11 8.3-3.6 8.3-11V5ZM8.5 11.5l2.5 2.6 5-5.2"/></g>
+  <text x="837" y="140" font-size="24" fill="#122f3a" font-weight="700" text-anchor="start">回答检查</text>
+  <text x="798" y="174" font-size="19" fill="#395866" font-weight="500" text-anchor="start">数字溯源与收益承诺检查</text>
+  <text x="798" y="206" font-size="17" fill="#08766e" font-weight="500" text-anchor="start" font-family="ui-monospace, 'SFMono-Regular', Consolas, 'Liberation Mono', monospace">domain/guards.py</text>
+  <rect x="36" y="313" width="292" height="130" rx="15" fill="white" stroke="#b8d4d6" stroke-width="1.5"/>
+  <g transform="translate(58 334) scale(1.12)" fill="none" stroke="#08766e" stroke-width="1.85" stroke-linejoin="round" stroke-linecap="round"><ellipse cx="12" cy="5" rx="8.5" ry="3"/><path d="M3.5 5v14a8.5 3 0 0 0 17 0V5M3.5 12a8.5 3 0 0 0 17 0"/></g>
+  <text x="97" y="356" font-size="24" fill="#122f3a" font-weight="700" text-anchor="start">受约束查询</text>
+  <text x="58" y="390" font-size="19" fill="#395866" font-weight="500" text-anchor="start">只读 DuckDB · 参数绑定</text>
+  <text x="58" y="422" font-size="17" fill="#08766e" font-weight="500" text-anchor="start" font-family="ui-monospace, 'SFMono-Regular', Consolas, 'Liberation Mono', monospace">domain/query.py</text>
+  <rect x="406" y="313" width="292" height="130" rx="15" fill="white" stroke="#b8d4d6" stroke-width="1.5"/>
+  <g transform="translate(428 334) scale(1.12)" fill="none" stroke="#08766e" stroke-width="1.85" stroke-linejoin="round" stroke-linecap="round"><rect x="8" y="2" width="8" height="6" rx="1.5"/><path d="M12 8v4m-7 4v-4h14v4"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="16" y="16" width="6" height="6" rx="1"/></g>
+  <text x="467" y="356" font-size="24" fill="#122f3a" font-weight="700" text-anchor="start">工具调度</text>
+  <text x="428" y="390" font-size="19" fill="#395866" font-weight="500" text-anchor="start">参数校验与权限审批</text>
+  <text x="428" y="422" font-size="17" fill="#08766e" font-weight="500" text-anchor="start" font-family="ui-monospace, 'SFMono-Regular', Consolas, 'Liberation Mono', monospace">harness/dispatcher.py</text>
+  <rect x="776" y="313" width="292" height="130" rx="15" fill="white" stroke="#b8d4d6" stroke-width="1.5"/>
+  <g transform="translate(798 334) scale(1.12)" fill="none" stroke="#08766e" stroke-width="1.85" stroke-linejoin="round" stroke-linecap="round"><path d="M12 2 3 7v10l9 5 9-5V7Zm0 20V12M3 7l9 5 9-5M7.5 4.5l9 5"/></g>
+  <text x="837" y="356" font-size="24" fill="#122f3a" font-weight="700" text-anchor="start">隔离计算</text>
+  <text x="798" y="390" font-size="19" fill="#395866" font-weight="500" text-anchor="start">断网 Docker · 限制资源</text>
+  <text x="798" y="422" font-size="17" fill="#08766e" font-weight="500" text-anchor="start" font-family="ui-monospace, 'SFMono-Regular', Consolas, 'Liberation Mono', monospace">domain/sandbox.py</text>
+  <g transform="translate(336 171) rotate(0)" fill="#377785"><path d="M0 0H56" stroke="#377785" stroke-width="2.8" stroke-linecap="round"/><path d="M51 -6l11 6-11 6z"/></g>
+  <text x="367.0" y="159" font-size="17" fill="#395866" font-weight="600" text-anchor="middle">输入</text>
+  <g transform="translate(706 171) rotate(0)" fill="#377785"><path d="M0 0H56" stroke="#377785" stroke-width="2.8" stroke-linecap="round"/><path d="M51 -6l11 6-11 6z"/></g>
+  <text x="737.0" y="159" font-size="17" fill="#395866" font-weight="600" text-anchor="middle">草稿</text>
+  <g transform="translate(503 235) rotate(90)" fill="#377785"><path d="M0 0H64" stroke="#377785" stroke-width="2.8" stroke-linecap="round"/><path d="M59 -6l11 6-11 6z"/></g>
+  <text x="490" y="276.0" font-size="18" fill="#395866" font-weight="600" text-anchor="end">工具请求</text>
+  <g transform="translate(601 305) rotate(270)" fill="#377785"><path d="M0 0H64" stroke="#377785" stroke-width="2.8" stroke-linecap="round"/><path d="M59 -6l11 6-11 6z"/></g>
+  <text x="614" y="276.0" font-size="18" fill="#395866" font-weight="600" text-anchor="start">执行结果</text>
+  <g transform="translate(398 385) rotate(180)" fill="#377785"><path d="M0 0H56" stroke="#377785" stroke-width="2.8" stroke-linecap="round"/><path d="M51 -6l11 6-11 6z"/></g>
+  <text x="367.0" y="373" font-size="17" fill="#395866" font-weight="600" text-anchor="middle">取数</text>
+  <g transform="translate(706 385) rotate(0)" fill="#377785"><path d="M0 0H56" stroke="#377785" stroke-width="2.8" stroke-linecap="round"/><path d="M51 -6l11 6-11 6z"/></g>
+  <text x="737.0" y="373" font-size="17" fill="#395866" font-weight="600" text-anchor="middle">计算</text>
+  <rect x="36" y="472" width="1032" height="55" rx="12" fill="#d9efeb" stroke="none" stroke-width="1.5"/>
+  <g transform="translate(58 488) scale(1)" fill="none" stroke="#084c52" stroke-width="1.85" stroke-linejoin="round" stroke-linecap="round"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v5l3 2"/></g>
+  <text x="99" y="507" font-size="19" fill="#084c52" font-weight="700" text-anchor="start" font-family="ui-monospace, 'SFMono-Regular', Consolas, 'Liberation Mono', monospace">resume</text>
+  <text x="191" y="507" font-size="19" fill="#122f3a" font-weight="500" text-anchor="start">用检查点恢复执行阶段和预算</text>
+  <g transform="translate(583 488) scale(1)" fill="none" stroke="#084c52" stroke-width="1.85" stroke-linejoin="round" stroke-linecap="round"><path d="M2 12h5l3-8 4 16 3-8h5"/></g>
+  <text x="624" y="507" font-size="19" fill="#084c52" font-weight="700" text-anchor="start" font-family="ui-monospace, 'SFMono-Regular', Consolas, 'Liberation Mono', monospace">trace</text>
+  <text x="701" y="507" font-size="19" fill="#122f3a" font-weight="500" text-anchor="start">按 JSONL 事件回放执行过程</text>
+</svg>
