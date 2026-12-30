@@ -27,4 +27,4 @@
 | constrained | 348477 | 91.09% | 16166 | 0.1020 CNY | 0 | 11 | 0 |
 | no_offload | 1071609 | 48.10% | 81082 | 0.8908 CNY | 1 | 14 | 0 |
 
-逐题结果见 `scores.jsonl`，每个数字对应的完整事件见 `raw/`。
+分组统计见 [summary.json](summary.json)。逐题判分和模型轨迹保留在本地。

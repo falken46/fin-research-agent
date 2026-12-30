@@ -16,6 +16,7 @@ from harness.budget_policy import BudgetPolicy
 from harness.budget_probe import BudgetProbe
 from harness.config import load_pricing
 from harness.model import ChatModel
+from harness.session import Budget, Session, SessionStore
 
 EVAL_INSTRUCTION = """
 评测模式：完成分析后必须调用 submit_answer 提交一次结构化答案。
@@ -28,6 +29,26 @@ def load_trace(path: Path) -> list[dict[str, Any]]:
     if not path.exists():
         return []
     return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line]
+
+
+def replay_session(
+    store: SessionStore, session_id: str, cap: int, trace: list[dict[str, Any]]
+) -> Session:
+    """仅供旧版单题分支实验。沿用批次上限和轨迹，调用方再对齐分叉时的用量。"""
+    history = store.history(session_id)
+    if (
+        history.parent_id is not None
+        or not trace
+        or trace[0]["session_id"] != session_id
+        or any((e.get("parent_session_id") or e["session_id"]) != session_id for e in trace)
+    ):
+        raise ValueError("回放记录与主会话不匹配")
+    budget = Budget(
+        max_session_tokens=cap,
+        used_tokens=history.usage.prompt_tokens + history.usage.completion_tokens,
+        used_tool_calls=sum(e["type"] == "tool_finished" for e in trace),
+    )
+    return Session(**vars(history), budget=budget)
 
 
 def trace_cost(trace: list[dict[str, Any]]) -> tuple[float | None, str | None]:

@@ -1,4 +1,4 @@
-"""在本机 work01 原始主会话上回放最终回复检查，不重调模型。"""
+"""离线检查合成答复。提供本地结果目录时另核对该批记录，不会请求模型。"""
 
 import argparse
 import json
@@ -10,14 +10,31 @@ from eval.e3_closing import matches_proof
 from harness.artifacts import ArtifactStore
 
 
-def replay(base):
+def check_examples():
     fixture = ROOT / "tests/fixtures/e3_final_failures.json"
-    known = {c["task"]: c for c in json.loads(fixture.read_text(encoding="utf-8"))}
+    cases = json.loads(fixture.read_text(encoding="utf-8"))
+    matched = {}
+    for item in cases:
+        key = item["case"]
+        found = problems(item["answer"])
+        if key in matched or item["issue"] not in found:
+            raise ValueError(f"synthetic regression failed: {key}")
+        matched[key] = found
+    if not matched:
+        raise ValueError("empty synthetic fixture")
+    return {"source": "synthetic", "checked": len(matched), "issues": matched}
+
+
+def replay(base):
     config = json.loads((base / "e3_frozen.json").read_text(encoding="utf-8"))
     rows = load_jsonl(base / "scores.jsonl")
     keys = [r["key"] for r in rows]
-    if keys != [task_key(t) for t in config["plan"]] or not known.keys() <= set(keys):
-        raise ValueError("expected complete work01 run")
+    if (
+        not keys
+        or len(keys) != len(set(keys))
+        or keys != [task_key(t) for t in config["plan"]]
+    ):
+        raise ValueError("expected a complete ordered run")
     issues = {}
     no_answer = []
     correct = verified = 0
@@ -35,17 +52,17 @@ def replay(base):
             no_answer.append(key)
         elif detected := problems(texts[0]):
             issues[key] = detected
-        if key in known and (
-            not texts
-            or known[key]["answer"] not in texts[0]
-            or known[key]["issue"] not in issues.get(key, [])
-        ):
-            raise ValueError(f"regression on {key}")
         if row["outcome"] == "correct":
             correct += 1
-            sub = next(e["payload"]["submission"] for e in root if e["type"] == "answer_submitted")
+            sub = next(
+                e["payload"]["submission"]
+                for e in root
+                if e["type"] == "answer_submitted"
+            )
             proof = verified_pb(
-                root[0]["payload"]["question"], root, ArtifactStore(folder / "artifacts")
+                root[0]["payload"]["question"],
+                root,
+                ArtifactStore(folder / "artifacts"),
             )
             if not matches_proof(sub, proof):
                 raise ValueError(f"evidence mismatch {key}")
@@ -55,8 +72,6 @@ def replay(base):
         answers=len(rows) - len(no_answer),
         missing=no_answer,
         flagged=issues,
-        known_matched=len(known),
-        other_flags=sorted(issues.keys() - known.keys()),
         correct_submissions=correct,
         verified_submissions=verified,
     )
@@ -64,10 +79,13 @@ def replay(base):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("base", type=Path)
+    parser.add_argument("base", type=Path, nargs="?")
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
-    result = json.dumps(replay(args.base), indent=2, ensure_ascii=False)
+    report = {"examples": check_examples()}
+    if args.base:
+        report["local_run"] = replay(args.base)
+    result = json.dumps(report, indent=2, ensure_ascii=False)
     if args.output:
         with args.output.open("x", encoding="utf-8", newline="\n") as f:
             print(result, file=f)

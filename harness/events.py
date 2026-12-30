@@ -11,12 +11,15 @@ import json
 from dataclasses import asdict, dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
+from threading import RLock
 from typing import Any, Literal, Protocol
 
 from harness.db import connect
 
 EventType = Literal[
     "session_start",
+    "resume_decision",
+    "resume_result",
     "budget_forecast",
     "budget_actual",
     "budget_tool",
@@ -29,6 +32,7 @@ EventType = Literal[
     "approval_requested",
     "approval_resolved",
     "tool_started",
+    "tool_reconciled",
     "tool_finished",
     "sql_executed",
     "sql_attempted",
@@ -54,6 +58,7 @@ AUDIT_EVENT_TYPES: frozenset[str] = frozenset(
         "policy_decision",
         "approval_requested",
         "approval_resolved",
+        "tool_reconciled",
         "tool_finished",
         "sql_executed",
         "sql_attempted",
@@ -108,6 +113,7 @@ class JsonlTrace:
 
     def __init__(self, root: Path) -> None:
         self.root = root
+        self._append_lock = RLock()
 
     def path_of(self, session_id: str) -> Path:
         return self.root / f"{session_id}.jsonl"
@@ -116,7 +122,7 @@ class JsonlTrace:
         self.root.mkdir(parents=True, exist_ok=True)
         line = json.dumps(asdict(event), ensure_ascii=False, default=str)
         path = self.path_of(event.parent_session_id or event.session_id)
-        with path.open("a", encoding="utf-8", newline="\n") as f:
+        with self._append_lock, path.open("a", encoding="utf-8", newline="\n") as f:
             f.write(line + "\n")
 
 
@@ -147,6 +153,9 @@ def audit_row(event: Event) -> dict[str, Any]:
     elif event.type == "approval_resolved":
         actor, decision = p.get("approver"), "approved" if p.get("approved") else "rejected"
         reason = p.get("note") or reason
+    elif event.type == "tool_reconciled":
+        actor, decision = "recovery", p["decision"]
+        reason = p["operation_id"]
     elif event.type == "tool_finished":
         decision = "ok" if p.get("ok") else p.get("error_code")
         reason = None if p.get("ok") else json.loads(p["content"])["error"]["message"]

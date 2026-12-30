@@ -5,8 +5,6 @@
 """
 
 import json
-import shutil
-from pathlib import Path
 
 import pytest
 
@@ -23,22 +21,14 @@ from harness.subagent import child_tools, register_subagent_tool
 from harness.tools import NoArgs, Registry, ToolSpec
 from tests.fakes import ListSink, ScriptedModel, call_reply, text_reply
 
-TMP = Path(__file__).resolve().parent / "_tmp_subagent"
 SUB_PROMPT = "子 Agent 提示"
-
-
-@pytest.fixture(autouse=True)
-def clean():
-    shutil.rmtree(TMP, ignore_errors=True)
-    yield
-    shutil.rmtree(TMP, ignore_errors=True)
 
 
 def fake(name, risk, data):
     return ToolSpec(name, name, NoArgs, lambda args, ctx: ToolResult.success(data), risk, 5)
 
 
-def build(replies, budget=None):
+def build(tmp_path, replies, budget=None):
     registry, sink = Registry(), ListSink()
     register_artifact_tools(registry)
     registry.register(fake("fake_query", "read", {"rows": [{"seq": i} for i in range(30)]}))
@@ -46,9 +36,10 @@ def build(replies, budget=None):
     registry.register(fake("export_report", "export", {"exported": True}))
     policy = Policy([Rule("allow", risk="read"), Rule("allow", risk="meta"),
                      Rule("ask", risk="compute"), Rule("ask", risk="export")])  # fmt: skip
-    model, store = ScriptedModel(replies), SessionStore(TMP / "sessions.db")
+    model, store = ScriptedModel(replies), SessionStore(tmp_path / "sessions.db")
     dispatcher = Dispatcher(
-        registry=registry, events=sink, policy=policy, artifacts=ArtifactStore(TMP / "artifacts"),
+        registry=registry, events=sink, policy=policy,
+        artifacts=ArtifactStore(tmp_path / "artifacts"),
         approval=ScriptedApproval({"fake_compute": True, "export_report": True}),
     )  # fmt: skip
     agent = Agent(model=model, registry=registry, dispatcher=dispatcher,
@@ -68,15 +59,15 @@ def last_tool_payload(messages):
     return json.loads(messages[-1]["content"])
 
 
-def run_happy_path():
+def run_happy_path(tmp_path):
     replies = [spawn(), call_reply(("fake_query", "{}")), text_reply("茅台 ROE 30%"),
                text_reply("汇总：30%")]  # fmt: skip
-    agent, session, model, sink, store = build(replies)
+    agent, session, model, sink, store = build(tmp_path, replies)
     return agent.run(session, "比较白酒 ROE"), agent, session, model, sink, store
 
 
-def test_child_runs_the_same_loop_from_a_fresh_history():
-    result, _, session, model, _, _ = run_happy_path()
+def test_child_runs_the_same_loop_from_a_fresh_history(tmp_path):
+    result, _, session, model, _, _ = run_happy_path(tmp_path)
 
     child_first, parent_last = model.requests[1], model.requests[3]
     assert child_first["system"] == SUB_PROMPT
@@ -89,16 +80,16 @@ def test_child_runs_the_same_loop_from_a_fresh_history():
     assert result.answer == "汇总：30%" and len(session.messages) == 4
 
 
-def test_child_usage_counts_toward_parent_budget():
-    _, _, session, _, _, _ = run_happy_path()
+def test_child_usage_counts_toward_parent_budget(tmp_path):
+    _, _, session, _, _, _ = run_happy_path(tmp_path)
 
     assert session.budget.used_tokens == 4 * 110  # 主 2 次 + 子 2 次模型调用
     assert session.budget.used_tool_calls == 2  # 主：spawn；子：fake_query
     assert session.usage.prompt_tokens == 400
 
 
-def test_child_artifacts_are_readable_by_parent():
-    _, agent, session, _, _, _ = run_happy_path()
+def test_child_artifacts_are_readable_by_parent(tmp_path):
+    _, agent, session, _, _, _ = run_happy_path(tmp_path)
     artifact_id = json.loads(session.messages[2]["content"])["data"]["artifact_ids"][0]
 
     read = agent.dispatcher.execute(
@@ -109,8 +100,8 @@ def test_child_artifacts_are_readable_by_parent():
     assert read.ok and read.data["total"] == 30
 
 
-def test_child_session_is_persisted_and_traced_under_parent():
-    _, _, _, _, sink, store = run_happy_path()
+def test_child_session_is_persisted_and_traced_under_parent(tmp_path):
+    _, _, _, _, sink, store = run_happy_path(tmp_path)
 
     assert store.load("s1-sub1").parent_id == "s1"
     child_events = [e for e in sink.events if e.session_id == "s1-sub1"]
@@ -121,19 +112,19 @@ def test_child_session_is_persisted_and_traced_under_parent():
     assert finished.session_id == "s1" and finished.payload["stop_reason"] == "completed"
 
 
-def test_child_events_go_into_parent_trace_file():
-    trace = JsonlTrace(TMP / "traces")
+def test_child_events_go_into_parent_trace_file(tmp_path):
+    trace = JsonlTrace(tmp_path / "traces")
 
     trace.emit(Event(session_id="s1-sub1", type="session_start", parent_session_id="s1"))
 
-    assert (TMP / "traces" / "s1.jsonl").exists()
-    assert not (TMP / "traces" / "s1-sub1.jsonl").exists()
+    assert (tmp_path / "traces" / "s1.jsonl").exists()
+    assert not (tmp_path / "traces" / "s1-sub1.jsonl").exists()
 
 
-def test_child_approval_is_always_denied_even_when_parent_would_approve():
+def test_child_approval_is_always_denied_even_when_parent_would_approve(tmp_path):
     replies = [call_reply(("fake_compute", "{}")), spawn(), call_reply(("fake_compute", "{}")),
                text_reply("计算被拒"), text_reply("完成")]  # fmt: skip
-    agent, session, model, _, store = build(replies)
+    agent, session, model, _, store = build(tmp_path, replies)
 
     agent.run(session, "算一下")
 
@@ -154,8 +145,10 @@ def test_tool_set_excludes_export_and_spawn():
             child_tools(parent, refused)
 
 
-def test_requesting_forbidden_tool_is_rejected_without_starting_child():
-    agent, session, model, sink, _ = build([spawn(tools=["export_report"]), text_reply("好")])
+def test_requesting_forbidden_tool_is_rejected_without_starting_child(tmp_path):
+    agent, session, model, sink, _ = build(
+        tmp_path, [spawn(tools=["export_report"]), text_reply("好")]
+    )
 
     agent.run(session, "导出")
 
@@ -164,9 +157,9 @@ def test_requesting_forbidden_tool_is_rejected_without_starting_child():
     assert "subagent_started" not in sink.types()
 
 
-def test_parent_budget_exhaustion_stops_child():
+def test_parent_budget_exhaustion_stops_child(tmp_path):
     replies = [spawn(), call_reply(("fake_query", "{}")), call_reply(("fake_query", "{}"))]
-    agent, session, _, sink, _ = build(replies, budget=Budget(max_session_tokens=300))
+    agent, session, _, sink, _ = build(tmp_path, replies, budget=Budget(max_session_tokens=300))
 
     result = agent.run(session, "查很多")
 
@@ -176,12 +169,13 @@ def test_parent_budget_exhaustion_stops_child():
     assert finished.payload["stop_reason"] == "budget_exceeded"
 
 
-def test_child_failure_returns_structured_error_and_parent_continues():
+def test_unknown_child_usage_returns_structured_error_then_pauses(tmp_path):
     replies = [spawn(), ModelError("503"), text_reply("子任务失败，改为直接查询")]
-    agent, session, _, _, _ = build(replies)
+    agent, session, model, _, _ = build(tmp_path, replies)
 
     result = agent.run(session, "查茅台")
 
     error = json.loads(session.messages[2]["content"])["error"]
     assert error["code"] == "subagent_incomplete" and "model_error" in error["message"]
-    assert result.stop_reason == "completed"
+    assert result.stop_reason == "needs_review"
+    assert agent.resume(session.id) == result and len(model.requests) == 2

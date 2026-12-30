@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import json
 import re
+from collections.abc import Callable
 from dataclasses import asdict
 from typing import TYPE_CHECKING, Any
 
@@ -181,7 +182,12 @@ class ContextManager:
         self.events = events
 
     def prepare(
-        self, session: Session, prefix_chars: int, probe: BudgetProbe | None = None
+        self,
+        session: Session,
+        prefix_chars: int,
+        probe: BudgetProbe | None = None,
+        *,
+        before_summary: Callable[[], None] | None = None,
     ) -> bool:
         """估算超过上下文预算的 70% 时压缩；发生压缩返回 True。"""
         before = estimate_tokens(session, prefix_chars)
@@ -191,6 +197,8 @@ class ContextManager:
         if cut is None:
             return False
         old, kept = session.messages[:cut], session.messages[cut:]
+        if self.summarizer is not None and before_summary is not None:
+            before_summary()
         narrative, reply = self._narrate(old, session, probe)
         summary = build_summary(old, session.plan, narrative)
         if kept[0]["role"] == "user":  # 不制造相邻的两条 user 消息，把摘要并进这一条
@@ -203,6 +211,11 @@ class ContextManager:
             emit(self.events, session, "compaction", ok=False, problems=problems,
                  before_tokens=before)  # fmt: skip
             return False
+        if session.compactions == 0 and old and old[0].get("role") == "user":
+            # 交付核验只读原始问题，不能从可能截断或丢失换行的摘要重建。
+            original = old[0].get("content")
+            if isinstance(original, str):
+                session.compacted_question = original
         session.messages[:] = kept
         session.context_baseline = None
         session.compactions += 1

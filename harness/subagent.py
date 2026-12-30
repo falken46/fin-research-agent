@@ -18,8 +18,9 @@ from typing import TYPE_CHECKING
 from pydantic import BaseModel, ConfigDict, Field
 
 from harness.approval import AutoDeny
+from harness.checkpoint import CheckpointError
 from harness.context import collect_artifacts
-from harness.contracts import ToolContext, ToolResult
+from harness.contracts import RunResult, ToolContext, ToolResult
 from harness.events import emit
 from harness.session import Budget, Session
 from harness.tools import ToolSpec
@@ -49,9 +50,15 @@ class SpawnSubagentArgs(BaseModel):
     )
 
 
-def child_tools(parent_tools: frozenset[str], requested: list[str] | None) -> frozenset[str]:
+def child_tools(
+    parent_tools: frozenset[str], requested: list[str] | None, registry: Registry | None = None
+) -> frozenset[str]:
     """requested 里有主会话不可用、或子 Agent 不允许的工具时抛 ValueError。"""
     allowed = parent_tools - EXCLUDED_TOOLS
+    if registry is not None:
+        allowed = frozenset(
+            t for t in allowed if (spec := registry.get(t)) and spec.risk != "export"
+        )
     if requested is None:
         return allowed
     refused = sorted(set(requested) - allowed)
@@ -84,7 +91,7 @@ def run_subagent(
     agent: Agent, system_prompt: str, parent: Session, args: SpawnSubagentArgs
 ) -> ToolResult:
     try:
-        tools = child_tools(parent.enabled_tools, args.tools)
+        tools = child_tools(parent.enabled_tools, args.tools, agent.registry)
     except ValueError as exc:
         return ToolResult.failure("invalid_arguments", str(exc))
     prompt_version = hashlib.sha256(system_prompt.encode("utf-8")).hexdigest()[:12]
@@ -95,25 +102,87 @@ def run_subagent(
     emit(agent.events, parent, "subagent_started", child_session_id=child.id, task=args.task,
          tools=sorted(tools))  # fmt: skip
 
-    runner = replace(
-        agent,
-        system_prompt=system_prompt,
-        dispatcher=agent.dispatcher.with_approval(AutoDeny()),
-    )
+    runner = _runner(agent, system_prompt, parent)
     result = runner.run(child, args.task)
-    parent.usage = parent.usage + child.usage  # 预算已经逐次计入；这里汇总用量供成本统计
-    artifact_ids = collect_artifacts(child.messages)
+    if runner._linked_parent is None:
+        parent.usage = parent.usage + child.usage
+    emit(
+        agent.events,
+        parent,
+        "subagent_finished",
+        child_session_id=child.id,
+        stop_reason=result.stop_reason,
+        artifact_ids=collect_artifacts(child.messages),
+    )
+    return _child_result(child, result)
 
-    emit(agent.events, parent, "subagent_finished", child_session_id=child.id,
-         stop_reason=result.stop_reason, artifact_ids=artifact_ids)  # fmt: skip
+
+def _child_result(child: Session, result: RunResult) -> ToolResult:
     if not result.succeeded:
         return ToolResult.failure(
             "subagent_incomplete",
             f"子 Agent 未完成（停止原因：{result.stop_reason}）",
             retryable=False,
         )
-    summary = {"summary": result.answer, "artifact_ids": artifact_ids, "session_id": child.id}
-    return ToolResult.success(summary)
+    return ToolResult.success(
+        {
+            "summary": result.answer,
+            "artifact_ids": collect_artifacts(child.messages),
+            "session_id": child.id,
+        }
+    )
+
+
+def _runner(agent: Agent, system_prompt: str, parent: Session) -> Agent:
+    return replace(
+        agent,
+        system_prompt=system_prompt,
+        dispatcher=agent.dispatcher.with_approval(AutoDeny()),
+        _linked_parent=parent if agent.store is not None and parent.execution else None,
+    )
+
+
+def resume_subagent(
+    agent: Agent, system_prompt: str, parent: Session, args: SpawnSubagentArgs
+) -> ToolResult | None:
+    """父锁已持有。只接回联合提交过的那个子会话，不从头派生。"""
+    from harness import resume as recovery
+
+    link = parent.execution.child
+    runner = _runner(agent, system_prompt, parent)
+    with agent.store.exclusive(link.child_id):
+        try:
+            child = agent.store.load(link.child_id, parent=parent)
+            tools = child_tools(parent.enabled_tools, args.tools, agent.registry)
+        except (KeyError, ValueError) as exc:
+            raise CheckpointError("父子检查点或工具范围无法核对") from exc
+        if agent.budget_policy:
+            tools = tools - {agent.budget_policy.submit}
+        state = child.execution
+        if (
+            tools != child.enabled_tools
+            or child.budget.max_turns != SUBAGENT_MAX_TURNS
+            or child.prompt_version != hashlib.sha256(system_prompt.encode()).hexdigest()[:12]
+            or state.runtime_key
+            != recovery.runtime_key(runner, child, runner.registry.schemas(tools))
+        ):
+            raise CheckpointError("子会话运行配置已变化")
+        recovery.sync_trace(runner.events, child)
+        action, reason = recovery.decision(runner, child)
+        recovery.record(runner.events, child, action, reason)
+        if action in {"review", "await_approval"}:
+            result = RunResult(child.id, "needs_review")
+        elif action in {"done", "stop"}:
+            result = RunResult(child.id, child.stop_reason, state.final_answer)
+        else:
+            result = runner._drive(child, None, state.pause_on_submit)
+        recovery.record(runner.events, child, action, reason, result=result.stop_reason)
+        if (
+            result.stop_reason in {"needs_review", "awaiting_approval"}
+            or child.execution.unresolved
+        ):
+            return None
+        return _child_result(child, result)
 
 
 def register_subagent_tool(registry: Registry, agent: Agent, system_prompt: str) -> None:
@@ -131,5 +200,6 @@ def register_subagent_tool(registry: Registry, agent: Agent, system_prompt: str)
             spawn_subagent,
             "meta",
             SUBAGENT_TIMEOUT_S,
+            child_prompt=system_prompt,
         )
     )

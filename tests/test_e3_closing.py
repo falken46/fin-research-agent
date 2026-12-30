@@ -20,8 +20,10 @@ from tests.test_loop import build
 def test_schedule_balances_order():
     plan = schedule()
     assert len(set(t["key"] for t in plan)) == len(plan) == 8
+    questions = {t["question"] for t in plan}
+    assert len(questions) == 2
     for cap in (21000, 28000):
-        for q in ("e3d05", "e3d06"):
+        for q in questions:
             assert sorted(t["order"] for t in plan if t["question"] == q and t["cap"] == cap) == [
                 ["compact", "full"],
                 ["full", "compact"],
@@ -31,7 +33,7 @@ def test_schedule_balances_order():
 def test_prefix_pauses_at_submit_without_consuming_final_reply():
     agent, s, model, sink = build(
         [
-            call_reply(("submit_answer", '{"status":"answered","unit":"%","value":49.90}')),
+            call_reply(("submit_answer", '{"status":"answered","unit":"%","value":43.75}')),
             text_reply("not sent"),
         ],
         enabled=("submit_answer",),
@@ -40,8 +42,8 @@ def test_prefix_pauses_at_submit_without_consuming_final_reply():
     agent.budget_policy = policy("C", "batch")
     assert agent.run(s, "question", pause_on_submit=True).stop_reason == "submitted"
     assert len(model.requests) == 1 and s.turn == 1 and "final_answer" not in sink.types()
-    assert matches_proof(dict(status="answered", value=49.90, unit="%"), PROOF)
-    assert not matches_proof(dict(status="answered", value=49.90, unit="元"), PROOF)
+    assert matches_proof(dict(status="answered", value=43.75, unit="%"), PROOF)
+    assert not matches_proof(dict(status="answered", value=43.75, unit="元"), PROOF)
     assert not matches_proof(dict(status="answered", value=49, unit="%"), PROOF)
     assert not matches_proof(dict(status="unable"), PROOF)
 
@@ -51,9 +53,10 @@ def paid(reply):
 
 
 def test_shared_history_unchanged_different_views_and_costs(tmp_path):
+    fragment = next(c["answer"] for c in FAILURES if c["case"] == "protocol-fragment")
     agent, s, model, _ = build(
         [
-            paid(text_reply(FAILURES[0]["answer"])),
+            paid(text_reply(fragment)),
             paid(text_reply(ANSWER)),
             paid(text_reply(ANSWER)),
         ]
@@ -81,7 +84,7 @@ def test_shared_history_unchanged_different_views_and_costs(tmp_path):
         for line in (tmp_path / "full" / f"{s.id}.jsonl").read_text(encoding="utf-8").splitlines()
     ]
     rejected = [e["payload"]["text"] for e in events if e["type"] == "closing_rejected"]
-    assert rejected == [FAILURES[0]["answer"]]
+    assert rejected == [fragment]
     assert "DSML" not in str(model.requests[1])
     assert [e["payload"]["text"] for e in events if e["type"] == "final_answer"] == [ANSWER]
     rates = Rates(0, 1, 1)
@@ -114,13 +117,13 @@ def test_paired_delivery_includes_zero_for_failed_prefix():
 
 
 def test_revision_specifies_verified_counts_and_direction(tmp_path):
-    wrong = ANSWER.replace("726/1455", "760/1455").replace("低于", "高于")
+    wrong = ANSWER.replace("7/16", "9/16").replace("低于", "高于")
     agent, s, m, _ = build([paid(text_reply(wrong)), paid(text_reply(ANSWER))])
     agent.hooks = HookRegistry()
     s.append_user("q")
     assert close(agent, s, "q", PROOF, "compact", tmp_path)["stop"] == "completed"
     request = m.requests[1]["messages"][-1]["content"]
-    assert "726/1455" in request and "严格小于" in request and "760" not in request
+    assert "7/16" in request and "严格小于" in request and "9/16" not in request
 
 
 def test_no_more_requests_on_underfunded_or_illegal_tool_branch(tmp_path):
@@ -137,23 +140,23 @@ def test_no_more_requests_on_underfunded_or_illegal_tool_branch(tmp_path):
 
 def test_no_new_query_and_no_credit_for_disconnected_or_truncated_evidence(tmp_path):
     store = ArtifactStore(tmp_path)
-    company = "002156"
+    company = "000000"
     question = (
-        "通富微电（002156）2020-01-01 至 2020-12-31 按自然年计算 "
+        "虚构样本甲（000000）2016-01-01 至 2016-12-31 按自然年计算 "
         "PB 的中位数，PB < 当年中位数，按交易日计权。"
     )
-    rows = [dict(code=company, trade_date=f"2020-01-0{v}", pb=v) for v in (1, 2, 3)]
+    rows = [dict(code=company, trade_date=f"2016-01-0{v}", pb=v) for v in (1, 2, 3)]
     aid = store.save_rows("s", "query_valuation", rows)
 
     def event(kind, **payload):
         return dict(type=kind, session_id="s", turn=1, payload=payload)
 
-    query = dict(codes=[company], start_date="2020-01-01", end_date="2020-12-31")
+    query = dict(codes=[company], start_date="2016-01-01", end_date="2016-12-31")
     table = dict(
         ok=True,
         artifact_id=aid,
         summary=dict(rows=3),
-        data=dict(truncated=False, names={company: "通富微电"}, fields={"pb": {}}),
+        data=dict(truncated=False, names={company: "虚构样本甲"}, fields={"pb": {}}),
     )
     events = [
         event("session_start", question=question),
@@ -191,6 +194,9 @@ def test_no_new_query_and_no_credit_for_disconnected_or_truncated_evidence(tmp_p
     bad = deepcopy(events)
     bad[4]["session_id"] = "foreign"
     assert not verified_pb(question, bad, store)
+    rejected = deepcopy(events)
+    rejected[4]["payload"]["rejected"] = True
+    assert verified_pb(question, rejected, store) is None
     table["data"]["truncated"] = True
     events[2]["payload"]["content"] = json.dumps(table)
     assert not verified_pb(question, events, store)

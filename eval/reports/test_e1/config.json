@@ -3,21 +3,17 @@
   "experiment": "e1",
   "dataset": "test",
   "repeats": 3,
-  "git_short": "b4f5de4",
-  "started_at": "2026-09-19T02:13:45.600596+10:00",
   "model": {
     "requested": "deepseek-flash",
     "thinking": "enabled",
     "reasoning_effort": "high"
   },
-  "base_url": "https://api.deepseek.com",
   "pricing": {
     "version": "2026-09-18",
     "currency": "CNY"
   },
   "snapshot_sha256": "5222a4bcb0c3aae09feef341f3f9dc1e5781e8d6b9be3d17ad52e33a173d153e",
   "eval_database_sha256": "6b73f3a81322d482a4ff5730178fdb823e0d3255947164a84642276e63b18f0f",
-  "snapshot_fingerprint": "f8da943410a7",
   "dataset_hashes": {
     "test.jsonl": "ca77d40e1e11158f6d596ab36b703e278731ea3e4d6266914083c4ba6607a251",
     "gold_answers.json": "7daa61d6d499ee41a7135446b99d3ed0420dd21191108395b4ba8ba742405795",
@@ -25,25 +21,11 @@
   },
   "prompt_source_sha": "65b8a7b1367768773c280bf5b1980644af3ce6ba5128ad20a540f6c1286618bd",
   "tool_schema_sha": "08bcba596fcfdf555ff5858682e95a1d1eabc7299791090ca0bc3008613bfa9a",
-  "frozen": {
-    "frozen_at": "2026-09-19T02:09:42.433030+10:00",
-    "dev_reports": [
-      "eval/reports/dev_freeze_e1",
-      "eval/reports/dev_freeze_e2"
-    ]
-  },
   "profiles": [
     "constrained",
     "free_sql"
   ],
-  "response_models": [
-    "deepseek-flash"
-  ],
-  "system_fingerprints": [
-    "aeb56401ca74e127821c4f9126dcb669"
-  ],
   "prompt_versions": [
     "23b99a61ac74"
-  ],
-  "finished_at": "2026-09-19T03:14:31.034166+10:00"
+  ]
 }

@@ -61,7 +61,7 @@ def ledger(events, pricing):
     )
 
 
-def audit_trial(base, task, row, q, pricing):
+def audit_trial(base, task, row, q, pricing, *, legacy=False):
     key = task["key"]
     if any(task[k] != row[k] for k in task):
         raise ValueError("trial differs from plan")
@@ -158,7 +158,7 @@ def audit_trial(base, task, row, q, pricing):
             and "number_trace" in details
         )
         flagged = len(details["number_trace"]["untraced"]) if guard else None
-        consistent = bool(answer and not problems(answer, proof, strict=True))
+        consistent = bool(answer and not problems(answer, proof, strict=True, legacy=legacy))
         within = total <= task["cap"] and n_calls <= 30 and b["turns"] <= 15
         passed = stop == "completed" and guard and within and consistent and outcome == "correct"
         branches[mode] = dict(
@@ -272,7 +272,9 @@ def compare(base, items):
     if [r["key"] for r in scores] != [t["key"] for t in cfg["plan"]]:
         raise ValueError("incomplete or reordered")
     rows = [
-        audit_trial(base, t, r, items[t["question"]], pr)
+        audit_trial(
+            base, t, r, items[t["question"]], pr, legacy="domain/pb_answer.py" not in cfg["hashes"]
+        )
         for t, r in zip(cfg["plan"], scores, strict=True)
     ]
     return dict(

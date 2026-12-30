@@ -12,6 +12,7 @@ from datetime import date
 
 import pyarrow.parquet as pq
 
+from domain.pb_answer import strict_issues
 from harness.artifacts import ArtifactStore
 from harness.hooks import HookOutcome
 from harness.session import Session
@@ -53,8 +54,31 @@ class PBProof:
         )
 
 
+# 仅支持显式指定线性插值的两类整年问题，不能将未说明插值法的问题解释为同一口径。
+QUARTILE_QUERY = re.compile(
+    r"(?P<name>[^()]+)\((?P<code>\d{6})\)自(?P<start>\d{4})-01-01至(?P<end>\d{4})-12-31,"
+    r"按自然年分别计算日度PB的(?P<metric>[上下]四分位数)\(线性插值\)。请用run_python"
+    r"(?:对完整序列计算|读取完整序列,计算)当日PB(?P<op>[<>])当年该统计量的交易日占全部有效交易日的比例。"
+    r"忽略缺失值,按交易日计权(?:,注明起止年份。结果用百分数表示,保留两位小数。"
+    r"|。请列起止年份(?:、命中数和有效交易日数)?,百分数保留两位小数。)"
+)
+
+
 def pb_request(question: str):
     """只接受本轮有确定语义的单股票、整年区间、严格比较请求。"""
+    if "四分位" in question:
+        from domain.join_answer import _plain
+
+        match = QUARTILE_QUERY.fullmatch(_plain(question))
+        if match and match["start"] <= match["end"]:
+            return (
+                match["code"],
+                int(match["start"]),
+                int(match["end"]),
+                match["metric"],
+                match["op"],
+            )
+        return None
     codes = re.findall(r"(?<!\d)\d{6}(?!\d)", question)
     years = re.findall(r"(\d{4})-01-01\s*至\s*(\d{4})-12-31", question)
     metrics = re.findall(r"PB\s*的(均值|中位数)", question, re.I)
@@ -64,6 +88,21 @@ def pb_request(question: str):
     if "按交易日计权" not in question or "按自然年" not in question:
         return None
     return codes[0], *map(int, years[0]), metrics[0], ops[0]
+
+
+def annual_statistic(values, metric):
+    if metric == "均值":
+        return statistics.mean(values)
+    if metric == "中位数":
+        return statistics.median(values)
+    if metric not in ("上四分位数", "下四分位数"):
+        raise ValueError("unsupported annual metric")
+    ordered = sorted(values)
+    # 线性插值采用 (n - 1) * p 的零基位置。单个值的分位数取其自身。
+    lo, quarter = divmod((len(ordered) - 1) * (3 if metric == "上四分位数" else 1), 4)
+    if not quarter:
+        return ordered[lo]
+    return ordered[lo] + (ordered[lo + 1] - ordered[lo]) * (quarter / 4)
 
 
 def proof_from_table(request, name, artifact, rows):
@@ -85,11 +124,10 @@ def proof_from_table(request, name, artifact, rows):
         grouped[day.year].append(value)
     if not grouped or set(grouped) != set(range(start, end + 1)):
         raise ValueError("incomplete year coverage")
-    stat = statistics.mean if metric == "均值" else statistics.median
     hits = total = 0
     ratios = []
     for values in grouped.values():
-        threshold = stat(values)
+        threshold = annual_statistic(values, metric)
         count = sum((x > threshold if op == ">" else x < threshold) for x in values)
         hits += count
         total += len(values)
@@ -127,7 +165,7 @@ def verified_pb(question: str, trace: list[dict], store: ArtifactStore):
             break
         if e["type"] == "tool_call_proposed":
             calls[key] = m
-        if e["type"] == "sandbox_executed" and m["exit_code"] == 0:
+        if e["type"] == "sandbox_executed" and not m.get("rejected") and m["exit_code"] == 0:
             runs[key] = m["inputs"]
         if e["type"] != "tool_finished" or not m["ok"]:
             continue
@@ -171,7 +209,9 @@ def verified_pb(question: str, trace: list[dict], store: ArtifactStore):
     return None
 
 
-def problems(text: str, proof: PBProof | None = None, *, strict=False) -> list[str]:
+def problems(
+    text: str, proof: PBProof | None = None, *, strict=False, legacy=False, refined=True
+) -> list[str]:
     if not text.strip() or PROTOCOL.search(text):
         return ["empty_or_protocol"]
     plain = re.sub(r"[\s*]", "", text)
@@ -195,7 +235,9 @@ def problems(text: str, proof: PBProof | None = None, *, strict=False) -> list[s
         ):
             bad.append("unverified_equality")
             break
-    if proof and strict:
+    if proof and strict and not legacy:
+        return bad + strict_issues(text, proof, refined=refined)
+    if proof and strict:  # 保留 c1a6e31 已提交的旧版，供冻结重放和同文对照。
         if proof.name not in plain or re.findall(r"(?<!\d)\d{6}(?!\d)", plain) != [proof.code]:
             bad.append("entity")
         if not re.search(rf"{proof.start}年?(?:至|到|[-~—–－～]+){proof.end}年?", plain):

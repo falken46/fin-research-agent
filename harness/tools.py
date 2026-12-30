@@ -33,6 +33,9 @@ class ToolSpec:
     handler: ToolHandler
     risk: RiskLevel
     timeout_s: float = 30.0
+    reconcile: Callable[[Any, ToolContext], ToolResult | None] | None = None
+
+    child_prompt: str | None = None
 
     def schema(self) -> dict[str, Any]:
         """OpenAI function tool 格式。"""
@@ -81,4 +84,3 @@ class Registry:
     def schemas(self, enabled: Iterable[str]) -> list[dict[str, Any]]:
         """只返回已注册且已启用的工具，按名字排序。"""
         return [self._specs[name].schema() for name in sorted(set(enabled)) if name in self._specs]
-

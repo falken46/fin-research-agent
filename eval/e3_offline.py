@@ -56,6 +56,8 @@ def audit(score: dict, events: list[dict]) -> dict:
         elif main and kind == "final_answer":
             final = p["text"].strip()
 
+    if not events:
+        raise ValueError("empty trace")
     last = events[-1]
     if (
         last["session_id"] != sid
@@ -98,11 +100,13 @@ def audit(score: dict, events: list[dict]) -> dict:
     return record
 
 
-def load(base: Path, *, free_sql_only: bool = False) -> list[dict]:
+def load(base: Path, *, free_sql_only: bool = False, datasets: Path | None = None) -> list[dict]:
+    """复核一组本地逐条分数和对应轨迹。聚合报告不能还原事件先后。"""
     result = []
     keys = set()
     config = json.loads((base / "config.json").read_text(encoding="utf-8"))
-    datasets = REPORTS.parent / "datasets"
+    if datasets is None:
+        datasets = REPORTS.parent / "datasets"
     gold = json.loads((datasets / "gold_answers.json").read_text(encoding="utf-8"))
     dataset = config["dataset"] + ".jsonl"
     if config["snapshot_sha256"] != gold["snapshot"]["sha256"]:
@@ -274,18 +278,46 @@ def report(dev: list[dict], test: list[dict], other: list[dict]) -> str:
         "模拟不会改变此前的工具路径，也不验证提交前大表冲击、输出改写或多轮收尾。"
         "不据此启用拦截。需在新题和真实模型上复核。",
         "",
-        "在项目根目录运行 `python -m eval.e3_offline`。"
+        "在项目根目录运行 `python -m eval.e3_offline --reports-dir <本地归档根目录>`。"
+        "使用外部题库时加 `--datasets-dir <本地题库目录>`。"
         "添加 `--output 新目录` 可保存本报告和去除原文的逐次记录。",
     ]
     return "\n".join(lines) + "\n"
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output", type=Path)
-    args = parser.parse_args()
-    dev, test = (load(REPORTS / name) for name in ("dev_freeze_e2", "test_e2"))
-    other = load(REPORTS / "test_e1", free_sql_only=True)
+def main(argv: list[str] | None = None) -> None:
+    parser = argparse.ArgumentParser(
+        description=__doc__,
+        epilog="公开汇总未附逐条轨迹。可运行 pytest tests/test_e3.py 验证合成用例。",
+    )
+    parser.add_argument(
+        "--reports-dir",
+        type=Path,
+        default=REPORTS,
+        help="含 dev_freeze_e2、test_e2、test_e1 的本地归档根目录",
+    )
+    parser.add_argument(
+        "--datasets-dir",
+        type=Path,
+        help="含原题 JSONL 和 gold_answers.json 的目录，默认 eval/datasets",
+    )
+    parser.add_argument("--output", type=Path, help="写入本地的新目录，含逐次复核记录")
+    args = parser.parse_args(argv)
+    try:
+        dev, test, other = (
+            load(
+                args.reports_dir / name,
+                datasets=args.datasets_dir,
+                free_sql_only=name == "test_e1",
+            )
+            for name in ("dev_freeze_e2", "test_e2", "test_e1")
+        )
+    except FileNotFoundError as exc:
+        parser.error(
+            f"缺少本地复核输入 {exc.filename}。请用 --reports-dir 指定完整归档"
+            "（每组需 config.json、scores.jsonl 及 raw/），"
+            "并确认 --datasets-dir 中有匹配的题库。仅凭汇总无法复算。"
+        )
     if (len(dev), len(test), len(other)) != (40, 360, 180):
         raise ValueError("incomplete archive")
     for profile in ("constrained", "no_offload"):

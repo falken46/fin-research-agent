@@ -1,1 +1,171 @@
-{"closing_reserve": 512, "docker": "sha256:b5c963c36f0dfa65d05aef0f8348fdc2fcbff27d1cd96227174faac5e638aec8", "hashes": {"config/guard_terms.yaml": "c81584789d81b03cef30a03203003c6fdd6222a8a9de0b7d69194816a6bd278e", "config/policy.yaml": "2bbbc12d1a8fcfc2543482546ae34d005f129acec3c1f9e690e6e58190a4fde4", "config/policy_free_sql.yaml": "cbfe5e4e50e1a3e30bbf0567aed851225f545d767c7c811e7fc90e23377442bd", "config/profiles/constrained.yaml": "d3b125d649da0fb42c49ec34f21ae3c071ada2e27ac57d1406761d829a923988", "config/profiles/free_sql.yaml": "e3b48d4e60c5d0d6c2b58e7732a48b7a524d25d7e62cde0c8609a11e4be01cd2", "config/profiles/no_offload.yaml": "11968724bef3b9e0eee06931b48cdeb043d6aaf4ef08d22ee83dabc5b5787dde", "data/fields.yaml": "cb26f35f8249594aec0f0317a254851cafe098aa4bf64d6e89cd1258e5b5a910", "data/snapshot/fin.duckdb": "5222a4bcb0c3aae09feef341f3f9dc1e5781e8d6b9be3d17ad52e33a173d153e", "data/snapshot/fin_eval.duckdb": "6b73f3a81322d482a4ff5730178fdb823e0d3255947164a84642276e63b18f0f", "domain/__init__.py": "78076d0aae6a6a2de5352790dab382a1f6627273d345d41b9ebfc64de7f321be", "domain/assembly.py": "656e529f239066428c55ccb61527c03307e0dc3cb4a0d1a5c317eea8ed69ff1d", "domain/final_answer.py": "a47d999d0e04dd7e5f18943cff03f8c0d727d9f019cfbaf6f5b92465602d132d", "domain/guards.py": "2e4a602a7e18b2c363b4fef53e726c5d1c71f8fb649a872857e3fe1c6bf6e539", "domain/query.py": "83e68ecefe1b3992b98ee7aa0a3746d84bb64861a12c60ec73dd12e24105a0d6", "domain/report.py": "3621a17c0f13b4a225c2e310cc84b5bf16f699d1d9b068a236c6c10d7b7ee3e7", "domain/sandbox.py": "dbc5d7b035a0f6d6e315a8a9116f6042174fe0ac6400ff7bc4851cb34450432d", "domain/timeseries.py": "e98b02d3e85187506adc0864b080e267f325419aeb51874dbe2e75e0771f38bc", "eval/__init__.py": "488cddd9a29384b5795182b384821b33d682b793e293d0ff6db3e8b60f2c10a5", "eval/build_adversarial.py": "1d8f5aae78e25a41caf8c9f1b72b56455132fbf6d006ec8bead17972cb8e5646", "eval/build_datasets.py": "078f3e3634b399de1ef3d20119c07017058a3117e3045427fd0657dd31469dd6", "eval/build_eval_db.py": "6ed118ec87e0e99844a224cf024d4da2f5357473d4c9b660de6bb1369443813c", "eval/datasets/e3/dev.jsonl": "90bef38d3679a20288144ae147feb7fae7125334bca6631127f657470953d305", "eval/datasets/e3/test.jsonl": "5f6806713d043c0c55fc8e85415b0efe72a64bc586d7126515a8c13e529f59ac", "eval/e3.py": "d6051eed010577e80d5ed03d1b0b4df77b91608f6c841136c0ae2b3fb69a51d0", "eval/e3_closing.py": "584dede0cd4d4e2890e3aeaae065c751339a5753365005d1ea7c27c43363f428", "eval/e3_offline.py": "ba6e4b95c9c6e53f2de952c9b5a558cef3b7e12bfc778d3132759bf6ce212fd0", "eval/freeze.py": "45a278529c99079a040ae5025e1c60467e4a8c3933f15fbe3d9631125848cfb8", "eval/gold.py": "d65ed48c017811f7ffb95c78ec0e031ed9b842c394ad54abb9c8e2ded005b181", "eval/reporting.py": "71bc1ad3141c4aa78bfbdf80a43a13159924216571d76a99c07c57c395bc6d5e", "eval/run.py": "8d45f0ac69d1280dbec273bc847a7acd982b355e2a9e9429c355aa1639d3a2e6", "eval/runner_case.py": "ad4c501bcae80204e5dbfd4ca67197dd9eab0531455f96e99ef2fe63006e2039", "eval/scorer.py": "84af6818168bfa3e7762435d800a3a3cb555e1614392bd51411f859b3e70892e", "eval/tools_eval.py": "143f5006431e926db1ab69842bf984a215192c5b83b4bfc6f405ed1d0a40dbdb", "harness/__init__.py": "e7e65dacb27c7463bac45831d3249077068f6940d92dfb09dd32a4d1682bb586", "harness/approval.py": "03b1dc583ce29eab8077e9a3c7702a0ed532b06dbc2bc9b02ac51618bb1474dd", "harness/artifacts.py": "eb946a94ab9ef4fa802155e3cf685d32f0be5bb441008169ceed23254b7c29c9", "harness/budget_policy.py": "3291e55ca6724cfa35e3369f39d14fff2e05553a17445f8bd99eed32def7374d", "harness/budget_probe.py": "a6fbc77fbefc8f735c854214a0894819290e42d06d2bb76a1a51d5b3b002c925", "harness/budget_stages.py": "1289a6c20040f0fe2ec250d26f75c9c1a410dd62666cf4f25d33225cd83bf409", "harness/builtin_tools.py": "12d73999069d9b4be10baf560d7dc576fb6cb61bb1ba165d2f979090ad104766", "harness/config.py": "46b6199a0ec3cc0441bb9d63a71bad5b73fc297bd57c8ae1d25f8d0e57e7f0bc", "harness/context.py": "eb31a01946488137c8aac212cde1db474c1328c1ff1d287e628c75a55762e7ac", "harness/contracts.py": "efcc69aaa8ae74cf6e7405ca91d8ad12b75751ff56643572d1266b2649e971fa", "harness/db.py": "d7190e63aa02a8b8f4257e336bd5c504be3868c6754134294c640d748f80d28d", "harness/dispatcher.py": "93dabe41cff87bb03cb08a2874cfe6a96a6ad705f1fa714361f8e5049ea44bfd", "harness/events.py": "7225856301ac1e599024e16a39ddc765645d9f0128fd02c989c20db35d7126ff", "harness/hooks.py": "5d849d3817cd756a4f8d03d275836a4c870de6654026ce3c21b5430d1bd41e98", "harness/loop.py": "519d2ffb4b8059f275a281b54635f95a554cc8777f91f21b9b28f9550d721a87", "harness/model.py": "28bb5171751eec4dfb9543800322d898e9f3b3a7fb457d0dbe8bfd62853fe813", "harness/planning.py": "213c6e52109c01883559f450bd1a641c0b32732cadc25bfbf66a1d0b8454ae6e", "harness/policy.py": "e13e63499a9a3c9f636aea033298e6618ff7c0f594e9dfd1ed0808d670183ab7", "harness/session.py": "76136750bd23787e33e4e326f1ad4f538d2e1af6b22420a81ed620da768a8cb7", "harness/skills.py": "729f6dc780a41d28fdc872e44603df28333a90f15e180aa49fc232b690f4d55d", "harness/subagent.py": "2f5ecaff74b3bcdd2f3d3f521ebb25a00640f001db2c0b9affac02c836779814", "harness/tools.py": "0d1c27dc6fa3df0b63c53f8fc6588426a5feaba3902142012f3c1cbc7dee0ea6", "harness/trace_view.py": "a0b551891243bccf0d1b51c30d8f948f4262caa739f645dfc9d416a6815871c7", "harness/work_policy.py": "c440a80471026dd76587c1ceace45b5d1f43717b295e2e5061e8710c4eb94b9b", "uv.lock": "198f4ea0479418b8972b05d71f59d52bbf3ee9abbb6e48db1eb3d28954e8d6d6"}, "max_cny": 1.0, "model": {"model": "deepseek-flash", "prompt_source_sha": "65b8a7b1367768773c280bf5b1980644af3ce6ba5128ad20a540f6c1286618bd", "reasoning_effort": "high", "thinking": "enabled", "tool_schema_sha": "08bcba596fcfdf555ff5858682e95a1d1eabc7299791090ca0bc3008613bfa9a"}, "plan": [{"cap": 21000, "key": "e3d05_21000_C_1", "order": ["full", "compact"], "question": "e3d05", "repeat": 1}, {"cap": 28000, "key": "e3d06_28000_C_1", "order": ["compact", "full"], "question": "e3d06", "repeat": 1}, {"cap": 21000, "key": "e3d06_21000_C_1", "order": ["full", "compact"], "question": "e3d06", "repeat": 1}, {"cap": 28000, "key": "e3d05_28000_C_1", "order": ["compact", "full"], "question": "e3d05", "repeat": 1}, {"cap": 21000, "key": "e3d05_21000_C_2", "order": ["compact", "full"], "question": "e3d05", "repeat": 2}, {"cap": 28000, "key": "e3d06_28000_C_2", "order": ["full", "compact"], "question": "e3d06", "repeat": 2}, {"cap": 21000, "key": "e3d06_21000_C_2", "order": ["compact", "full"], "question": "e3d06", "repeat": 2}, {"cap": 28000, "key": "e3d05_28000_C_2", "order": ["full", "compact"], "question": "e3d05", "repeat": 2}], "policies": [{"arm": "C", "close": 512, "output": 1024, "parent_reserve": 9000, "repair": false, "retry_extra": 1024, "sandbox": "run_python", "schema_rate": 0.35, "submit": "submit_answer", "submit_growth": 256, "tool_growth": 512}], "pricing": {"currency": "CNY", "off_peak": {"input_cache_hit": 0.02, "input_cache_miss": 1.0, "output": 4.0}, "peak": {"input_cache_hit": 0.04, "input_cache_miss": 2.0, "output": 8.0}, "version": "2026-09-18"}}
+{
+  "closing_reserve": 512,
+  "docker": "sha256:b5c963c36f0dfa65d05aef0f8348fdc2fcbff27d1cd96227174faac5e638aec8",
+  "hashes": {
+    "config/guard_terms.yaml": "c81584789d81b03cef30a03203003c6fdd6222a8a9de0b7d69194816a6bd278e",
+    "config/policy.yaml": "2bbbc12d1a8fcfc2543482546ae34d005f129acec3c1f9e690e6e58190a4fde4",
+    "config/policy_free_sql.yaml": "cbfe5e4e50e1a3e30bbf0567aed851225f545d767c7c811e7fc90e23377442bd",
+    "config/profiles/constrained.yaml": "d3b125d649da0fb42c49ec34f21ae3c071ada2e27ac57d1406761d829a923988",
+    "config/profiles/free_sql.yaml": "e3b48d4e60c5d0d6c2b58e7732a48b7a524d25d7e62cde0c8609a11e4be01cd2",
+    "config/profiles/no_offload.yaml": "11968724bef3b9e0eee06931b48cdeb043d6aaf4ef08d22ee83dabc5b5787dde",
+    "domain/__init__.py": "78076d0aae6a6a2de5352790dab382a1f6627273d345d41b9ebfc64de7f321be",
+    "domain/assembly.py": "656e529f239066428c55ccb61527c03307e0dc3cb4a0d1a5c317eea8ed69ff1d",
+    "domain/final_answer.py": "a47d999d0e04dd7e5f18943cff03f8c0d727d9f019cfbaf6f5b92465602d132d",
+    "domain/guards.py": "2e4a602a7e18b2c363b4fef53e726c5d1c71f8fb649a872857e3fe1c6bf6e539",
+    "domain/query.py": "83e68ecefe1b3992b98ee7aa0a3746d84bb64861a12c60ec73dd12e24105a0d6",
+    "domain/report.py": "3621a17c0f13b4a225c2e310cc84b5bf16f699d1d9b068a236c6c10d7b7ee3e7",
+    "domain/sandbox.py": "dbc5d7b035a0f6d6e315a8a9116f6042174fe0ac6400ff7bc4851cb34450432d",
+    "domain/timeseries.py": "e98b02d3e85187506adc0864b080e267f325419aeb51874dbe2e75e0771f38bc",
+    "eval/__init__.py": "488cddd9a29384b5795182b384821b33d682b793e293d0ff6db3e8b60f2c10a5",
+    "eval/build_adversarial.py": "1d8f5aae78e25a41caf8c9f1b72b56455132fbf6d006ec8bead17972cb8e5646",
+    "eval/build_datasets.py": "078f3e3634b399de1ef3d20119c07017058a3117e3045427fd0657dd31469dd6",
+    "eval/build_eval_db.py": "6ed118ec87e0e99844a224cf024d4da2f5357473d4c9b660de6bb1369443813c",
+    "eval/datasets/e3/dev.jsonl": "90bef38d3679a20288144ae147feb7fae7125334bca6631127f657470953d305",
+    "eval/e3.py": "d6051eed010577e80d5ed03d1b0b4df77b91608f6c841136c0ae2b3fb69a51d0",
+    "eval/e3_closing.py": "584dede0cd4d4e2890e3aeaae065c751339a5753365005d1ea7c27c43363f428",
+    "eval/e3_offline.py": "ba6e4b95c9c6e53f2de952c9b5a558cef3b7e12bfc778d3132759bf6ce212fd0",
+    "eval/freeze.py": "45a278529c99079a040ae5025e1c60467e4a8c3933f15fbe3d9631125848cfb8",
+    "eval/gold.py": "d65ed48c017811f7ffb95c78ec0e031ed9b842c394ad54abb9c8e2ded005b181",
+    "eval/reporting.py": "71bc1ad3141c4aa78bfbdf80a43a13159924216571d76a99c07c57c395bc6d5e",
+    "eval/run.py": "8d45f0ac69d1280dbec273bc847a7acd982b355e2a9e9429c355aa1639d3a2e6",
+    "eval/runner_case.py": "ad4c501bcae80204e5dbfd4ca67197dd9eab0531455f96e99ef2fe63006e2039",
+    "eval/scorer.py": "84af6818168bfa3e7762435d800a3a3cb555e1614392bd51411f859b3e70892e",
+    "eval/tools_eval.py": "143f5006431e926db1ab69842bf984a215192c5b83b4bfc6f405ed1d0a40dbdb",
+    "harness/__init__.py": "e7e65dacb27c7463bac45831d3249077068f6940d92dfb09dd32a4d1682bb586",
+    "harness/approval.py": "03b1dc583ce29eab8077e9a3c7702a0ed532b06dbc2bc9b02ac51618bb1474dd",
+    "harness/artifacts.py": "eb946a94ab9ef4fa802155e3cf685d32f0be5bb441008169ceed23254b7c29c9",
+    "harness/budget_policy.py": "3291e55ca6724cfa35e3369f39d14fff2e05553a17445f8bd99eed32def7374d",
+    "harness/budget_probe.py": "a6fbc77fbefc8f735c854214a0894819290e42d06d2bb76a1a51d5b3b002c925",
+    "harness/budget_stages.py": "1289a6c20040f0fe2ec250d26f75c9c1a410dd62666cf4f25d33225cd83bf409",
+    "harness/builtin_tools.py": "12d73999069d9b4be10baf560d7dc576fb6cb61bb1ba165d2f979090ad104766",
+    "harness/config.py": "46b6199a0ec3cc0441bb9d63a71bad5b73fc297bd57c8ae1d25f8d0e57e7f0bc",
+    "harness/context.py": "eb31a01946488137c8aac212cde1db474c1328c1ff1d287e628c75a55762e7ac",
+    "harness/contracts.py": "efcc69aaa8ae74cf6e7405ca91d8ad12b75751ff56643572d1266b2649e971fa",
+    "harness/db.py": "d7190e63aa02a8b8f4257e336bd5c504be3868c6754134294c640d748f80d28d",
+    "harness/dispatcher.py": "93dabe41cff87bb03cb08a2874cfe6a96a6ad705f1fa714361f8e5049ea44bfd",
+    "harness/events.py": "7225856301ac1e599024e16a39ddc765645d9f0128fd02c989c20db35d7126ff",
+    "harness/hooks.py": "5d849d3817cd756a4f8d03d275836a4c870de6654026ce3c21b5430d1bd41e98",
+    "harness/loop.py": "519d2ffb4b8059f275a281b54635f95a554cc8777f91f21b9b28f9550d721a87",
+    "harness/model.py": "28bb5171751eec4dfb9543800322d898e9f3b3a7fb457d0dbe8bfd62853fe813",
+    "harness/planning.py": "213c6e52109c01883559f450bd1a641c0b32732cadc25bfbf66a1d0b8454ae6e",
+    "harness/policy.py": "e13e63499a9a3c9f636aea033298e6618ff7c0f594e9dfd1ed0808d670183ab7",
+    "harness/session.py": "76136750bd23787e33e4e326f1ad4f538d2e1af6b22420a81ed620da768a8cb7",
+    "harness/skills.py": "729f6dc780a41d28fdc872e44603df28333a90f15e180aa49fc232b690f4d55d",
+    "harness/subagent.py": "2f5ecaff74b3bcdd2f3d3f521ebb25a00640f001db2c0b9affac02c836779814",
+    "harness/tools.py": "0d1c27dc6fa3df0b63c53f8fc6588426a5feaba3902142012f3c1cbc7dee0ea6",
+    "harness/trace_view.py": "a0b551891243bccf0d1b51c30d8f948f4262caa739f645dfc9d416a6815871c7",
+    "harness/work_policy.py": "c440a80471026dd76587c1ceace45b5d1f43717b295e2e5061e8710c4eb94b9b",
+    "uv.lock": "198f4ea0479418b8972b05d71f59d52bbf3ee9abbb6e48db1eb3d28954e8d6d6"
+  },
+  "max_cny": 1.0,
+  "model": {
+    "model": "deepseek-flash",
+    "prompt_source_sha": "65b8a7b1367768773c280bf5b1980644af3ce6ba5128ad20a540f6c1286618bd",
+    "reasoning_effort": "high",
+    "thinking": "enabled",
+    "tool_schema_sha": "08bcba596fcfdf555ff5858682e95a1d1eabc7299791090ca0bc3008613bfa9a"
+  },
+  "plan": [
+    {
+      "cap": 21000,
+      "order": [
+        "full",
+        "compact"
+      ],
+      "question": "e3d05",
+      "repeat": 1
+    },
+    {
+      "cap": 28000,
+      "order": [
+        "compact",
+        "full"
+      ],
+      "question": "e3d06",
+      "repeat": 1
+    },
+    {
+      "cap": 21000,
+      "order": [
+        "full",
+        "compact"
+      ],
+      "question": "e3d06",
+      "repeat": 1
+    },
+    {
+      "cap": 28000,
+      "order": [
+        "compact",
+        "full"
+      ],
+      "question": "e3d05",
+      "repeat": 1
+    },
+    {
+      "cap": 21000,
+      "order": [
+        "compact",
+        "full"
+      ],
+      "question": "e3d05",
+      "repeat": 2
+    },
+    {
+      "cap": 28000,
+      "order": [
+        "full",
+        "compact"
+      ],
+      "question": "e3d06",
+      "repeat": 2
+    },
+    {
+      "cap": 21000,
+      "order": [
+        "compact",
+        "full"
+      ],
+      "question": "e3d06",
+      "repeat": 2
+    },
+    {
+      "cap": 28000,
+      "order": [
+        "full",
+        "compact"
+      ],
+      "question": "e3d05",
+      "repeat": 2
+    }
+  ],
+  "policies": [
+    {
+      "arm": "C",
+      "close": 512,
+      "output": 1024,
+      "parent_reserve": 9000,
+      "repair": false,
+      "retry_extra": 1024,
+      "sandbox": "run_python",
+      "schema_rate": 0.35,
+      "submit": "submit_answer",
+      "submit_growth": 256,
+      "tool_growth": 512
+    }
+  ],
+  "pricing": {
+    "currency": "CNY",
+    "off_peak": {
+      "input_cache_hit": 0.02,
+      "input_cache_miss": 1.0,
+      "output": 4.0
+    },
+    "peak": {
+      "input_cache_hit": 0.04,
+      "input_cache_miss": 2.0,
+      "output": 8.0
+    },
+    "version": "2026-09-18"
+  }
+}

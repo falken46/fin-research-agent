@@ -68,6 +68,14 @@ def _compaction(p: dict[str, Any]) -> list[str]:
 def describe(event: dict[str, Any]) -> list[str]:
     """一个事件对应的若干行；不需要展示的事件返回空列表。"""
     p, kind, child = event["payload"], event["type"], bool(event.get("parent_session_id"))
+    if kind in {"resume_decision", "resume_result"}:
+        label = "恢复判断" if kind == "resume_decision" else "恢复结果"
+        return [
+            f"[{label}] {p['phase']} → {p.get('result') or p['action']} "
+            f"（{p['reason']}，剩余 {p['remaining_tokens']} token）"
+        ]
+    if kind == "tool_reconciled":
+        return [f"  [核对] {p['tool']} {p['decision']}（无重放）"]
     if kind == "session_start":
         if child:
             return []  # 主会话的 subagent_started 已写明任务与工具

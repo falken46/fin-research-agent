@@ -1,10 +1,11 @@
-"""E3 的历史复算、观测透明性与预算边界。"""
+"""E3 合成归档复核、观测透明性与预算边界。"""
 
+import json
 from dataclasses import replace
 
 import pytest
 
-from eval.e3_offline import REPORTS, calibrate, compare, load
+from eval.e3_offline import calibrate, compare, load, main, rows
 from eval.runner_case import AgentExecutor
 from harness.budget_probe import BudgetProbe
 from harness.context import ContextManager
@@ -22,29 +23,170 @@ def budgets(sink, kind="budget_forecast"):
     return [e.payload for e in sink.events if e.type == kind]
 
 
-def test_archive_reconciliation():
-    dev = load(REPORTS / "dev_freeze_e2")
-    test = load(REPORTS / "test_e2")
-    assert (len(dev), len(test)) == (40, 360)
-    cap, margin = calibrate([r for r in dev if r["profile"] == "constrained"])
-    assert (cap, margin) == (21000, 265)
+def _write_rows(path, records):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("".join(json.dumps(r) + "\n" for r in records), encoding="utf-8")
+
+
+def _synthetic_archive(tmp_path, samples):
+    """仅在临时目录生成合成输入。预先给定期望判分，不能从判分器生成标签。"""
+    base, datasets = tmp_path / "archive", tmp_path / "questions"
+    base.mkdir(parents=True)
+    expected = dict(value=2, unit="percent")
+    questions, scores, paths = [], [], []
+    for i, (profile, prefix, submit, close) in enumerate(samples, start=1):
+        question_id = f"sample{i}"
+        questions.append(dict(id=question_id, answer_type="number"))
+        submission = dict(status="answered", value=0.02, unit="ratio")
+        stop = "completed" if close else "budget_exceeded"
+        total = prefix + close
+        # 提交前由一次主请求、一次子请求及一次摘要调用产生总用量。
+        usage = dict(prompt_tokens=total - 3 - bool(close), completion_tokens=3 + bool(close))
+        score = dict(
+            session_id="root",
+            profile=profile,
+            repeat=1,
+            question_id=question_id,
+            dataset_kind="normal",
+            category="valuation_percentile",
+            submission=submission,
+            expected=expected,
+            usage=usage,
+            tool_calls=2,
+            stop_reason=stop,
+            outcome="correct",
+            unanswered_reason=None,
+        )
+        scores.append(score)
+
+        def event(kind, **payload):
+            return dict(type=kind, session_id="root", turn=1, payload=payload)
+
+        def tokens(n):
+            return dict(prompt_tokens=n - 1, completion_tokens=1)
+
+        events = [
+            event("model_response", usage=tokens(submit)),
+            event("tool_call_proposed"),
+            dict(
+                event("model_response", usage=tokens(prefix - submit - 10)),
+                session_id="child",
+                parent_session_id="root",
+            ),
+            event("tool_finished", error_code="timeout"),
+            event("compaction", summarizer_usage=tokens(10)),
+            event("tool_call_proposed"),
+            event("tool_finished", error_code="timeout"),
+            event("answer_submitted", submission=submission),
+        ]
+        if close:
+            events += [
+                event("model_response", usage=tokens(close)),
+                event("final_answer", text="2%"),
+            ]
+        events.append(event("session_end", stop_reason=stop, usage=usage))
+        path = base / "raw" / profile / "1" / f"{question_id}.jsonl"
+        _write_rows(path, events)
+        paths.append(path)
+    _write_rows(base / "scores.jsonl", scores)
+    _write_rows(base / "config.json", [dict(snapshot_sha256="sample", dataset="questions")])
+    _write_rows(datasets / "questions.jsonl", questions)
+    gold = dict(snapshot=dict(sha256="sample"), answers={q["id"]: expected for q in questions})
+    _write_rows(datasets / "gold_answers.json", [gold])
+    return base, datasets, paths
+
+
+def test_archive_reconciliation(tmp_path):
+    # 开发集最近秩 P75 为 1770，进位至 2000。最大正差 100。
+    base, data, _ = _synthetic_archive(
+        tmp_path / "dev",
+        [
+            ("constrained", 550, 210, 310),
+            ("constrained", 1020, 300, 400),
+            ("constrained", 1420, 250, 350),
+            ("constrained", 1770, 260, 260),
+        ],
+    )
+    dev = load(base, datasets=data)
+    cap, margin = calibrate(dev)
+    assert (cap, margin) == (2000, 100)
+    assert (dev[0]["prefix"], dev[0]["submit_tokens"], dev[0]["close_tokens"]) == (550, 210, 310)
+    base, data, _ = _synthetic_archive(
+        tmp_path / "test",
+        [
+            ("constrained", 1500, 200, 250),
+            ("constrained", 1700, 200, 390),
+            ("constrained", 1750, 250, 200),
+            ("constrained", 1800, 180, 350),
+            ("constrained", 2000, 150, 100),
+            ("no_offload", 200_001, 100, 0),
+            ("no_offload", 1500, 240, 200),
+        ],
+    )
+    test = load(base, datasets=data)
+    assert len(test) == 7 and all(r["correct"] for r in test)
     normal = [r for r in test if r["profile"] == "constrained"]
     stats = compare(normal, cap, margin)
-    assert (stats["excluded"], stats["eligible"], stats["over"]) == (5, 175, 48)
-    assert stats["counts"]["提交轮用量 + 开发集余量"] == {"TP": 48, "TN": 127}
-    missing = [r for r in test if r["correct"] and not r["final"]]
-    assert len(missing) == 8 and all(r["post_requests"] == 0 for r in missing)
-    by_id = {(r["question"], r["repeat"]): r for r in missing}
-    assert by_id["t032", 1]["prefix"] == 388040
-    assert by_id["t037", 2]["timeouts"] == 2
-    assert (
-        sum(
-            r["within"]
-            for r in test
-            if r["profile"] == "no_offload" and r["category"] == "valuation_percentile"
-        )
-        == 7
-    )
+    assert (stats["excluded"], stats["eligible"], stats["over"]) == (1, 4, 2)
+    assert stats["counts"]["提交轮用量 + 开发集余量"] == {"TP": 1, "TN": 1, "FP": 1, "FN": 1}
+    missing, delivered = test[-2:]
+    assert missing["prefix"] == 200_001 and missing["timeouts"] == 2
+    assert not missing["final"] and not missing["delivered"] and not missing["within"]
+    assert missing["post_requests"] == 0
+    assert delivered["delivered"] and delivered["within"] and delivered["post_requests"] == 1
+
+
+@pytest.mark.parametrize(
+    ("fault", "message"),
+    [
+        ("usage", "inconsistent trace"),
+        ("foreign_child", "unrelated session"),
+        ("answer", "scoring mismatch"),
+        ("label", "scoring mismatch"),
+        ("duplicate", "duplicate"),
+        ("snapshot", "snapshot mismatch"),
+        ("empty", "empty trace"),
+    ],
+)
+def test_archive_rejects_inconsistent_evidence(tmp_path, fault, message):
+    base, data, (trace,) = _synthetic_archive(tmp_path, [("constrained", 900, 200, 240)])
+    events, scores = rows(trace), rows(base / "scores.jsonl")
+    if fault == "usage":
+        events[2]["payload"]["usage"]["prompt_tokens"] += 1
+    elif fault == "foreign_child":
+        events[2]["parent_session_id"] = "unrelated"
+    elif fault == "answer":
+        scores[0]["submission"]["value"] = 8
+        events[7]["payload"]["submission"]["value"] = 8
+    elif fault == "label":
+        scores[0]["outcome"] = "wrong"
+    elif fault == "duplicate":
+        scores *= 2
+    elif fault == "snapshot":
+        _write_rows(base / "config.json", [dict(dataset="questions", snapshot_sha256="other")])
+    elif fault == "empty":
+        events = []
+    _write_rows(base / "scores.jsonl", scores)
+    _write_rows(trace, events)
+    with pytest.raises(ValueError, match=message):
+        load(base, datasets=data)
+
+
+@pytest.mark.parametrize("missing", ["scores", "trace"])
+def test_aggregate_only_is_not_a_replay(tmp_path, capsys, missing):
+    base, data, (trace,) = _synthetic_archive(tmp_path, [("constrained", 900, 200, 240)])
+    absent = base / "scores.jsonl" if missing == "scores" else trace
+    absent.unlink()
+    _write_rows(base / "summary.json", [{"count": 1}])
+    base.rename(tmp_path / "dev_freeze_e2")
+    out = tmp_path / "out"
+    argv = ["--reports-dir", str(tmp_path), "--datasets-dir", str(data), "--output", str(out)]
+    with pytest.raises(SystemExit) as exc:
+        main(argv)
+    assert exc.value.code == 2
+    error = capsys.readouterr().err
+    assert "仅凭汇总无法复算" in error and absent.name in error
+    assert not out.exists()
 
 
 def test_exact_fit_and_depleted_prefix_are_distinct():
@@ -180,10 +322,21 @@ def test_negative_reserve_rejected():
         BudgetProbe(closing_margin=-1)
 
 
-def test_free_sql_exposes_transfer_error():
-    other = load(REPORTS / "test_e1", free_sql_only=True)
-    assert len(other) == 180
-    assert compare(other, 23100, 265)["counts"]["提交轮用量 + 开发集余量"]["FN"] == 1
+def test_free_sql_exposes_transfer_error(tmp_path):
+    base, data, _ = _synthetic_archive(
+        tmp_path,
+        [
+            ("free_sql", 1700, 200, 390),
+            ("free_sql", 1700, 200, 390),
+            ("constrained", 1700, 200, 390),
+        ],
+    )
+    scores = rows(base / "scores.jsonl")
+    scores[1]["dataset_kind"] = "adversarial"
+    _write_rows(base / "scores.jsonl", scores)
+    other = load(base, free_sql_only=True, datasets=data)
+    assert [r["question"] for r in other] == ["sample1"]
+    assert compare(other, 2000, 100)["counts"]["提交轮用量 + 开发集余量"] == {"FN": 1}
 
 
 def test_missing_usage_not_counted_as_free():

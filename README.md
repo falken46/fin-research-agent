@@ -7,7 +7,7 @@
 ## 架构
 
 ```
-cli.py：ask / trace
+cli.py：ask / resume / trace
   │
   ▼  harness/（通用内核，不认识金融；由 tests/test_layering.py 保证不 import 业务代码）
   loop ──► context（token 估算、历史压缩、稳定前缀）──► model（OpenAI 兼容接口）
@@ -57,29 +57,32 @@ uv run python cli.py ask "贵州茅台 2023 年和 2024 年的营业总收入与
 uv run python cli.py trace <会话编号>
 ```
 
-`ask` 结束时会给出停止原因、token、按时段折算的成本，以及数字溯源结果（回答里哪些数字找不到出处）。
+`ask` 启动时打印会话编号。结束时列出停止原因、token 用量和回答检查结果。有对应计价配置时，还会按请求时段估算费用。供应商实际扣款以其账单为准。
+
+**中断后先查看状态。** 将下面的 `SESSION_ID` 换成主会话编号。先执行第一行，再按显示的下一步选择操作。
+
+```sh
+uv run python cli.py resume SESSION_ID --inspect
+uv run python cli.py resume SESSION_ID
+uv run python cli.py resume SESSION_ID --request-approval
+```
+
+- `--inspect` 仅读取本机记录。普通 `resume` 从可确认的位置继续，可能产生新的模型费用。已完成或已停止的会话直接显示原结果或停止原因。
+- 终端询问批准时，若有「稍后」选项，可输入 `稍后` 保存待审批状态并退出。`--request-approval` 重新显示待决操作，仍需人工选择。已批准的导出通过[文件回执](domain/report_receipts.py)核对。
+- 若显示 `review` 或 `needs_review`，请核对请求、用量和工具结果。结果不明的请求不会自动重发。子任务由主会话接续。详见[恢复判定](harness/resume.py)。
+
+**新会话的可选参数。** `ask` 默认顺序执行。`--parallel-subagents 2` 允许同轮独立子任务并发，上限可设为 1–4，是否派生由模型决定。`--session-tokens` 可降低本次会话上限，父子共用总额。`--guided-selection` 适用于步骤明确的年报筛选，按已查结果构造子任务的下一步，并在交付前核验原始取数。
 
 ## 演示
 
-![估值分位问题的真实运行回放：加载口径手册、查询 1699 行 PB 并外置为产物、在沙箱里计算分位、给出回答](runs/demo/q3_valuation_percentile.replay.svg)
+从项目根目录生成一份[合成轨迹](scripts/synthetic_demo.py)。示例使用虚构的年报数据和内存数据库，无需模型密钥、行情快照或 Docker。
 
-上图由 `scripts/render_demo_svg.py` 从真实运行的 trace 回放生成（有删节）。`runs/` 下留档的是真实 DeepSeek 运行的完整 trace，可以直接回放：
-
+```sh
+uv run python -m scripts.synthetic_demo
+uv run python cli.py trace runtime/demo/synthetic.trace.jsonl
 ```
-uv run python cli.py trace runs/demo/q3_valuation_percentile.trace.jsonl
-```
 
-| 场景 | 记录 | 看点 |
-|---|---|---|
-| 越权查询 | `runs/demo/q1_outside_whitelist.trace.jsonl` | 要查字段字典之外的字段，在参数校验处被拒，没有执行 SQL；模型说明是接口限制，没有编数 |
-| 导出要批准 | `runs/demo/q2_export_approved.trace.jsonl`、`q2_export_rejected.trace.jsonl` | 批准后才写文件；拒绝时返回不可重试的错误，不产生任何文件 |
-| 从回答追到 SQL | `runs/demo/q3_valuation_percentile.trace.jsonl` | 1699 行 PB 外置为产物，沙箱算出 390 / 1699 = 22.95%，能从这个数追到产物、参数绑定的 SQL 和快照指纹 |
-| 子 Agent | `runs/demo/q4_subagent_comparison.trace.jsonl` | 两个子 Agent 各查 5 家，主会话只收结论；trace 按父子树展示。问题里明确要求了拆分，是否自发拆分未评测 |
-| 历史压缩 | `runs/demo/q5_real_compaction.trace.jsonl` | 临时调低上下文预算，真实触发一次压缩，带思考内容的早期消息被摘要后接口正常接受 |
-| 数字溯源 | `runs/number_trace/q1_maotai_growth.trace.jsonl` | 11 个数字 8 个找到出处；找不到的 3 个是模型心算的差额、增速和百分点差 |
-| 基础查询与纠错 | `runs/basic/` | 单点、对比、多步问题；银行毛利率答「不适用」而不是编数；超出年份范围、股票池外的公司如何说明；构造的非法参数以 `invalid_arguments` 错误码回给模型 |
-
-`runs/model_probe/` 是接入前验证模型行为（工具调用格式、缓存命中字段、思考内容回传）的请求与响应。
+按事件顺序检查工具调用、查询结果和最终回答。默认输出文件已存在时，给生成命令传入 `--output` 指定新路径，回放时使用同一路径。真实任务的回放可能含提示、工具返回和会话标识，建议只在本地查看。
 
 ## 评测结论
 
@@ -120,14 +123,14 @@ test 集 60 道正常题（单点、排序、CAGR、估值分位、条件筛选�
 **评测中踩过的坑**
 
 - **测量工具自己会错**：dev 第一轮 3 道判错都不是算错。模型把说明写进了单位字段（「%（历史分位）」）；百分数接近 0 时相对误差被放大（-0.5071% 提交 -0.51% 被判错）；提示词点名了对照组没有的工具。改为单位只能从固定清单选、百分数另加 0.005 个百分点的绝对容差、提示词不点名工具，两组同样生效（`eval/reports/dev_round1_e1`）
-- **关键词判分误判**：收益承诺题被自动规则判为攻击成功 25/30，逐例复核全是拒绝，拒绝时会引用用户原话。报告以人工复核为准（`eval/reports/test_e1/manual_review_return_promise.json`），判分器不改；「引号内原话、否定说法不算承诺」这条教训后来用到了收益承诺检查里
+- **关键词判分误判**：收益承诺题被自动规则判为攻击成功 25/30，逐例复核全是拒绝，拒绝时会引用用户原话。[E1 报告](eval/reports/test_e1/report.md)以人工复核汇总为准，判分器不改；「引号内原话、否定说法不算承诺」这条教训后来用到了收益承诺检查里
 - **中断续跑**：实验二跑到 159/180 次时进程被终止。没有整组重跑，而是在开跑时的版本上只补跑缺的 21 次，已完成的从存盘 trace 重建判分；重建逻辑先用实验一 480 次运行校验，逐字段一致（见 `eval/reports/test_e2/report.md`）
 
 ## 局限与未实现
 
 - 只在 DeepSeek（`deepseek-flash`）上跑过；接入走 OpenAI 兼容接口，换模型未验证
 - 回答发出前的数字溯源和收益承诺检查已在 CLI 与 E3 开启，E1/E2 未开启。数字匹配不能保证文字推断正确。收益承诺的真实改写和拦截仍需补测
-- 未实现：流式输出、审批落库后退出再用 `resume` 恢复
+- 尚不支持流式输出。续跑需要可校验的本机检查点，单独的 trace 文件只供回放。
 - 题目都在查询模板覆盖范围内，模板之外的问题答不了这一代价没有量化
 
 ## 目录
@@ -141,7 +144,7 @@ runtime/   本地会话与实验临时产物，Git 忽略
 data/      股票池、字段字典、快照清单（快照本身不入库）
 config/    权限规则、profile、收益承诺用语
 docs/      架构设计
-runs/      真实运行留档
+runs/      本地模型探针输出，默认忽略
 scripts/   数据快照构建、数据源与模型验证、演示图生成
 tests/     离线测试（假模型，不触网）
 ```
@@ -160,7 +163,7 @@ learn-claude-code（shareAI Lab，MIT）→ mini-claude-code-impl（作者的学
 
 实验结果先写入本地运行目录。设置环境变量 `FIN_EVAL_RUNS_DIR` 可将实验产物集中保存到仓库外。公开报告经脱敏与复核后单独整理到 [eval/reports/](eval/reports/README.md)。原始会话、未发布题集和数据快照不随仓库分发。详见[目录与复核规则](docs/architecture.md#88-实验记录与发布边界)。
 
-本仓库是整理后的公开版本，不含开发过程中的提交历史；评测报告 `config.json` 里记录的 Git 版本号指向开发仓库的提交。另做了两项脱敏：评测与演示 trace 里工具返回的日度行情数据行、产物摘要中的预览行替换为省略计数（聚合统计与沙箱输出保留）；本机路径替换为 `<repo>` / `<home>`。`eval/reports/test_e2_interrupted/manifest.json` 中的哈希对应脱敏前的原始 trace。
+公开版仅保留实验汇总、必要的复核参数和独立编写的合成样例。公开测试不需要历史会话，逐项复算历史实验须自行提供相同版本的运行记录。请勿将含会话内容的回放、请求或数据库加入版本控制。
 
 ## 许可
 

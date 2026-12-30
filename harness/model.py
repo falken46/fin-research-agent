@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import time
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime, timedelta, timezone
 from typing import Any, Literal, Protocol
 
@@ -139,6 +139,7 @@ def normalize(response: Any, transport_retries: int = 0) -> ModelReply:
         model=data.get("model") or "",
         system_fingerprint=data.get("system_fingerprint") or "",
         transport_retries=transport_retries,
+        reasoning_tokens=(usage.get("completion_tokens_details") or {}).get("reasoning_tokens"),
     )
 
 
@@ -160,6 +161,20 @@ class OpenAICompatibleModel:
             max_retries=0,
         )
         self._sleep = sleep
+        self._output_limit: int | None = None
+
+    def with_output_limit(self, limit: int) -> OpenAICompatibleModel:
+        """并发子任务共享传输客户端，每个请求独立设置输出上限。"""
+        from copy import copy
+
+        if limit < 1:
+            raise ValueError("输出额度必须为正")
+        child = copy(self)
+        # 超时发生在服务端确认之前，无法排除首次请求已经计费。
+        child.settings = replace(self.settings, max_transport_retries=0)
+        # 请求限额只能收紧。调用方预设的更小上限不能被父预算覆盖。
+        child._output_limit = min(limit, getattr(self, "_output_limit", None) or limit)
+        return child
 
     def build_request(
         self, *, system: str, messages: list[dict[str, Any]], tools: list[dict[str, Any]]
@@ -170,6 +185,8 @@ class OpenAICompatibleModel:
             "messages": [{"role": "system", "content": system}, *messages],
             "extra_body": {"thinking": {"type": self.settings.thinking}},
         }
+        if self._output_limit is not None:
+            request["max_tokens"] = self._output_limit
         if tools:
             request["tools"] = tools
         if self.settings.thinking == "enabled":

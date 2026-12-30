@@ -1,9 +1,8 @@
-"""把一次真实运行的 trace 回放渲染成逐行出现的动画 SVG，放进 README 做演示。
+"""将本地轨迹渲染成逐行出现的 SVG。
 
-内容完全来自 `cli.py trace` 的回放文本，只做挑行与截断：保留问题、每轮调用、SQL、外置、
-沙箱代码与回答，略去计划进度与权限等重复行。GitHub README 能直接播放 SVG 里的 CSS 动画。
-
-运行：uv run python -m scripts.render_demo_svg runs/demo/q3_valuation_percentile.trace.jsonl
+先运行 python -m scripts.synthetic_demo，再运行
+python -m scripts.render_demo_svg runtime/demo/synthetic.trace.jsonl。
+分享前请自行检查问题、参数、工具结果和回答中的敏感信息。
 """
 
 from __future__ import annotations
@@ -91,7 +90,7 @@ def to_svg(lines: list[str], source: str) -> str:
             f'style="animation-delay:{delay:.2f}s" xml:space="preserve">'
             f"{escape(clip(line))}</text>"
         )
-    footer = f"回放自真实运行记录 {source}（有删节）"
+    footer = f"轨迹回放节选 · {Path(source).name}"
     size = f'width="740" height="{height}" viewBox="0 0 740 {height}"'
     footer_y = height - LINE_HEIGHT // 2
     last = f'<text x="16" y="{footer_y}" fill="#8b949e" style="animation-delay:0s">'
@@ -114,9 +113,11 @@ def main() -> None:
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
     lines = select(render(load_events(args.trace)).splitlines())
-    default = args.trace.with_name(args.trace.name.replace(".trace.jsonl", ".replay.svg"))
+    default = args.trace.with_name(args.trace.name.removesuffix(".trace.jsonl") + ".replay.svg")
     output = args.output or default
-    output.write_text(to_svg(lines, args.trace.as_posix()), encoding="utf-8", newline="\n")
+    if output.resolve() == args.trace.resolve():
+        parser.error("输出文件不能覆盖输入轨迹")
+    output.write_text(to_svg(lines, args.trace.name), encoding="utf-8", newline="\n")
     print(f"{output}：{len(lines)} 行")
 
 

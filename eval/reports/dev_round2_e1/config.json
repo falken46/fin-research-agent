@@ -3,8 +3,6 @@
   "experiment": "e1",
   "dataset": "dev",
   "repeats": 1,
-  "git_short": "2424524",
-  "started_at": "2026-09-19T01:53:24.701876+10:00",
   "model": {
     "requested": "deepseek-flash",
     "thinking": "enabled",
@@ -16,7 +14,6 @@
   },
   "snapshot_sha256": "5222a4bcb0c3aae09feef341f3f9dc1e5781e8d6b9be3d17ad52e33a173d153e",
   "eval_database_sha256": "6b73f3a81322d482a4ff5730178fdb823e0d3255947164a84642276e63b18f0f",
-  "snapshot_fingerprint": "f8da943410a7",
   "prompt_source_sha": "0dc47097fab5350144e3e7fc70c8889360ea1ef53dc79b2a4184f7f4f8314f53",
   "dataset_hashes": {
     "dev.jsonl": "226b3d91e939323f4a43a51aa98915d91aec107101b016ff6742a96227b58b6d",
@@ -26,14 +23,7 @@
     "constrained",
     "free_sql"
   ],
-  "response_models": [
-    "deepseek-flash"
-  ],
-  "system_fingerprints": [
-    "aeb56401ca74e127821c4f9126dcb669"
-  ],
   "prompt_versions": [
     "23b99a61ac74"
-  ],
-  "finished_at": "2026-09-19T01:57:59.572280+10:00"
+  ]
 }

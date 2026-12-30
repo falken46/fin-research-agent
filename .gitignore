@@ -15,7 +15,7 @@ data/snapshot/
 runtime/
 
 # 实验原始记录和未发布的 E3 题单。历史公开副本继续跟踪。
-/eval/datasets/e3/*.jsonl
+/eval/datasets/e3/*
 !/eval/datasets/e3/dev.jsonl
 /eval/reports/**/raw/
 /eval/reports/**/sessions/
@@ -31,3 +31,41 @@ tests/_tmp_*/
 
 # 实验二中断留档的原始 trace：与 test_e2/raw 逐字节相同，只提交 manifest.json
 eval/reports/test_e2_interrupted/raw/
+
+# 私有凭据、本地数据库与备份
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.sqlite*
+*.db
+*.db-*
+*.duckdb
+*.duckdb.*
+*.bak
+
+# 新运行记录、逐题评审与教学材料留在本地
+/runs/**
+!/runs/.gitkeep
+/eval/runs/
+/eval/reports/*
+!/eval/reports/README.md
+/tests/fixtures/e3_*_review.json
+/docs/*
+!/docs/architecture.md
+/learn/
+
+# Local exports, notes and service credentials
+credentials.json
+secrets.yaml
+secrets.yml
+*.zip
+*.tar.gz
+*.7z
+/notes/
+/traces/
+/account.json
+/data/business_eval/inputs/
+/data/business_eval/labels/

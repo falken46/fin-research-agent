@@ -141,34 +141,48 @@ def fin(events):
     )
 
 
+def child_check(report: Path | None) -> dict | None:
+    """本地 E2 历史样本单独核验。未提供原件时，保留明确的未核状态。"""
+    base = report if report is not None else ROOT / "eval/reports/test_e2"
+    scores, raw = base / "scores.jsonl", base / "raw"
+    if report is None and not scores.exists() and not raw.exists():
+        return None
+    if not scores.is_file() or not raw.is_dir():
+        raise ValueError("E2 child check requires both scores.jsonl and raw/ in --e2-report")
+    sample = next((r for r in lines(scores) if r["subagents_spawned"] > 0), None)
+    if sample is None:
+        raise ValueError("no E2 subagent sample")
+    path = raw / sample["profile"] / str(sample["repeat"]) / (sample["question_id"] + ".jsonl")
+    if not path.resolve().is_relative_to(raw.resolve()):
+        raise ValueError("E2 trace outside archive")
+    name = path.relative_to(ROOT if report is None else base).as_posix()
+    return dict(sample=name, **fin(lines(path)))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("lens", type=Path)
     parser.add_argument("runs", type=Path, nargs="+")
+    parser.add_argument(
+        "--e2-report",
+        type=Path,
+        help="自备含 scores.jsonl 和 raw/ 的 E2 测试归档。默认查找本地归档，缺失则单列未核。",
+    )
     args = parser.parse_args()
     traces = {}
     for run in args.runs:
         for row in lines(run / "scores.jsonl"):
             path = run / row["key"] / "traces" / (row["session_id"] + ".jsonl")
             traces[f"{run.name}/{row['key']}"] = fin(lines(path))
-    history = lines(ROOT / "eval/reports/test_e2/scores.jsonl")
-    sample = next(r for r in history if r["subagents_spawned"] > 0)
-    sample_path = (
-        ROOT
-        / "eval/reports/test_e2/raw"
-        / sample["profile"]
-        / str(sample["repeat"])
-        / (sample["question_id"] + ".jsonl")
-    )
+    child = child_check(args.e2_report)
     print(
         json.dumps(
             dict(
                 magentic=magentic(args.lens),
                 tau=tau(args.lens),
                 pilot=traces,
-                child_check=dict(
-                    sample=sample_path.relative_to(ROOT).as_posix(), **fin(lines(sample_path))
-                ),
+                child_check=child,
+                child_check_status="archive_unavailable" if child is None else "checked",
             ),
             ensure_ascii=False,
             indent=2,

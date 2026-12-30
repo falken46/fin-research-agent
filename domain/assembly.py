@@ -12,6 +12,13 @@ from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 
+from domain.annual_selection import (
+    close_selection,
+    local_close_plan,
+    planned_dispatch,
+    selection_step,
+    verify_selection,
+)
 from domain.final_answer import FinalCheck
 from domain.guards import NumberTracer, ReturnPromiseGuard
 from domain.query import FieldDictionary, register_query_tools
@@ -70,6 +77,12 @@ def build(
     approval: ApprovalProvider | None = None,
     guards: tuple[str, ...] = (),
     sandbox_runner: Runner | None = None,
+    parallel_subagents: int = 1,
+    guided_selection: bool = False,
+    plan_dispatch: bool = False,
+    adjust_parent_reserve: bool = True,
+    retry_mixed_step: bool = False,
+    wait_for_sibling: bool = False,
 ) -> Bundle:
     """approval 默认 AutoDeny：需要人工批准的动作在没有人可问时一律拒绝。
 
@@ -77,6 +90,16 @@ def build(
     命令行 ask 启用 return_promise（收益承诺，改写一次、仍命中则拦下）与 number_trace
     （数字溯源，只标记不拦截）。
     """
+    if type(guided_selection) is not bool:
+        raise ValueError("单步年报模式应为布尔值")
+    if type(plan_dispatch) is not bool or type(adjust_parent_reserve) is not bool:
+        raise ValueError("计划派发与预留选项应为布尔值")
+    if type(retry_mixed_step) is not bool or type(wait_for_sibling) is not bool:
+        raise ValueError("纠错和等待选项应为布尔值")
+    if (plan_dispatch or retry_mixed_step or wait_for_sibling) and (
+        not guided_selection or type(parallel_subagents) is not int or parallel_subagents < 2
+    ):
+        raise ValueError("计划派发需要开启单步年报和至少两路并发")
     unknown = set(guards) - GUARDS
     if unknown:
         raise ValueError(f"未知的检查：{sorted(unknown)}；可选：{sorted(GUARDS)}")
@@ -92,6 +115,14 @@ def build(
     events = FanOut(trace, AuditLog(runtime_dir / "sessions.db"))  # 全部进 trace，合规子集进审计表
     snapshot_sha = snapshot_fingerprint()
     prompt = system_prompt_with_skills(PROMPT_PATH.read_text(encoding="utf-8").strip(), skills)
+    if type(parallel_subagents) is not int or not 1 <= parallel_subagents <= 4:
+        raise ValueError("子任务并发数应为 1 至 4")
+    if parallel_subagents > 1 and "spawn_subagent" in profile.tools:
+        prompt += (
+            f"\n独立子任务可并发执行，最多 {parallel_subagents} 个同时运行。"
+            "可在同一轮只发出多个 spawn_subagent 调用，每个任务须包含完整条件。"
+            "有先后依赖的任务分轮提交。子任务预算会平分，简单问题不要拆分。"
+        )
     chat = model or OpenAICompatibleModel(load_model_settings())
     artifacts = ArtifactStore(runtime_dir / "artifacts")
     dispatcher = Dispatcher(
@@ -116,6 +147,15 @@ def build(
         hooks.before_output.append(NumberTracer(artifacts))
     agent = Agent(
         model=chat,
+        evidence_close=close_selection,
+        step_request=selection_step if guided_selection else None,
+        local_close_plan=local_close_plan if guided_selection else None,
+        first_dispatch=planned_dispatch if plan_dispatch else None,
+        adjust_parent_reserve=adjust_parent_reserve,
+        retry_mixed_step=retry_mixed_step,
+        wait_for_sibling=wait_for_sibling,
+        verify_delivery=verify_selection,
+        parallel_subagents=parallel_subagents,
         registry=registry,
         dispatcher=dispatcher,
         system_prompt=prompt,

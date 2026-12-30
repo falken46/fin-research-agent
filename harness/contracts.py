@@ -30,6 +30,7 @@ StopReason = Literal[
     "model_error",
     "cancelled",
     "awaiting_approval",
+    "needs_review",
     "output_blocked",
 ]
 ErrorCode = Literal[
@@ -93,6 +94,7 @@ class ModelReply:
     model: str = ""  # 响应里的实际模型名，服务方可能把旧名转到新模型
     system_fingerprint: str = ""
     transport_retries: int = 0
+    reasoning_tokens: int | None = None  # 仅记录服务端明确给出的思考用量
 
 
 @dataclass(frozen=True)
@@ -157,6 +159,7 @@ class ToolContext:
     events: EventSink | None = None
     artifacts: ArtifactStore | None = None
     call: ToolCall | None = None
+    operation_id: str | None = None  # 仅由可信调度器传入，模型不能指定。
 
     def emit(self, type: EventType, **payload: Any) -> None:
         """带上 tool_call_id 与工具名：审计据此把 SQL、导出记录与具体哪次调用对上。"""

@@ -14,13 +14,13 @@ ROOT = Path(__file__).resolve().parent.parent
 SETTINGS = ModelSettings(api_key="test", base_url="https://example.invalid", model="deepseek-flash")
 REQUEST = httpx2.Request("POST", "https://example.invalid/chat/completions")
 
-# 结构取自真实响应（runs/model_probe/），数值为虚构
+# 独立构造兼容接口的合成数据，包含工具参数、缓存命中和一段占位文本。
 RESPONSE = {
-    "id": "r1",
+    "id": "synthetic-response",
     "object": "chat.completion",
     "created": 0,
-    "model": "deepseek-flash",
-    "system_fingerprint": "fp_test",
+    "model": "synthetic-local",
+    "system_fingerprint": "synthetic-version",
     "choices": [
         {
             "index": 0,
@@ -28,23 +28,23 @@ RESPONSE = {
             "message": {
                 "role": "assistant",
                 "content": "",
-                "reasoning_content": "先查毛利率",
+                "reasoning_content": "合成测试占位文本",
                 "tool_calls": [
                     {
-                        "id": "call_00_a",
+                        "id": "synthetic-call",
                         "type": "function",
-                        "function": {"name": "query_financials", "arguments": '{"codes": []}'},
+                        "function": {"name": "synthetic_lookup", "arguments": '{"sample": 3}'},
                     }
                 ],
             },
         }
     ],
     "usage": {
-        "prompt_tokens": 4000,
-        "completion_tokens": 200,
-        "total_tokens": 4200,
-        "prompt_cache_hit_tokens": 3840,
-        "prompt_cache_miss_tokens": 160,
+        "prompt_tokens": 901,
+        "completion_tokens": 27,
+        "total_tokens": 928,
+        "prompt_cache_hit_tokens": 768,
+        "prompt_cache_miss_tokens": 133,
     },
 }
 
@@ -76,13 +76,16 @@ def model_with(outcomes, sleeps=None):
 def test_normalize_keeps_reasoning_tool_calls_and_cache_hits():
     reply = normalize(ChatCompletion.model_validate(RESPONSE))
 
-    assert reply.reasoning == "先查毛利率"
-    assert reply.tool_calls[0].name == "query_financials"
-    assert reply.tool_calls[0].arguments == '{"codes": []}'
-    assert reply.usage.cache_hit_tokens == 3840
+    assert reply.reasoning == "合成测试占位文本"
+    assert reply.tool_calls[0].name == "synthetic_lookup"
+    assert reply.tool_calls[0].arguments == '{"sample": 3}'
+    assert reply.tool_calls[0].id == "synthetic-call"
+    assert reply.usage.prompt_tokens == 901
+    assert reply.usage.completion_tokens == 27
+    assert reply.usage.cache_hit_tokens == 768
     assert (reply.model, reply.system_fingerprint, reply.finish_reason) == (
-        "deepseek-flash",
-        "fp_test",
+        "synthetic-local",
+        "synthetic-version",
         "tool_calls",
     )
 
